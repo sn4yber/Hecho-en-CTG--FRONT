@@ -1,0 +1,175 @@
+import { useEffect } from "react"
+import type { Booking, Experience } from "@/types/marketplace"
+import { formatCOP, formatShortDate } from "@/utils/format"
+import { CheckCircleIcon, CloseIcon, MapPinIcon, StarIcon, TicketIcon } from "@/components/Icons"
+
+interface BookingsDrawerProps {
+  open: boolean
+  bookings: Booking[]
+  experiences: Experience[]
+  onClose: () => void
+  onCompleteBooking: (bookingId: string) => void
+  onOpenReview: (experience: Experience, booking: Booking) => void
+}
+
+export function BookingsDrawer({
+  open,
+  bookings,
+  experiences,
+  onClose,
+  onCompleteBooking,
+  onOpenReview,
+}: BookingsDrawerProps) {
+  useEffect(() => {
+    if (!open) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose()
+    }
+    window.addEventListener("keydown", handleKey)
+    return () => window.removeEventListener("keydown", handleKey)
+  }, [open, onClose])
+
+  if (!open) return null
+
+  return (
+    <div
+      className="fixed inset-0 z-40 flex justify-end bg-tinta/50 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bookings-drawer-title"
+      onClick={onClose}
+    >
+      <div
+        className="flex h-full w-full max-w-md flex-col border-l border-border bg-arena-soft shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-border bg-cal px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <TicketIcon className="h-5 w-5 text-verde" />
+            <div>
+              <h2 id="bookings-drawer-title" className="font-display text-lg font-bold text-tinta">
+                Mis reservas
+              </h2>
+              <p className="text-xs text-tinta-muted">
+                {bookings.length === 0
+                  ? "Aún no tienes reservas"
+                  : `${bookings.length} ${bookings.length === 1 ? "reserva guardada" : "reservas guardadas"}`}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar panel de reservas"
+            className="rounded-full p-1.5 text-tinta-muted hover:bg-arena-soft hover:text-tinta"
+          >
+            <CloseIcon className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-3 overflow-y-auto p-5">
+          {bookings.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border bg-cal p-6 text-center">
+              <p className="font-display text-base font-bold text-tinta">
+                Tu itinerario en Cartagena está vacío
+              </p>
+              <p className="mt-1.5 text-sm text-tinta-muted">
+                Explora una experiencia en La Boquilla, Crespo o el Gran Malecón del Mar y reserva con precio justo.
+              </p>
+              <button
+                type="button"
+                onClick={onClose}
+                className="mt-4 rounded-full bg-rojo px-4 py-2 text-xs font-semibold text-cal hover:bg-rojo-hover"
+              >
+                Explorar catálogo
+              </button>
+            </div>
+          ) : (
+            bookings.map((booking) => {
+              const exp = experiences.find((item) => item.id === booking.experienceId)
+              return (
+                <article
+                  key={booking.id}
+                  className="rounded-2xl border border-border bg-cal p-4 shadow-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-md bg-arena-soft px-2 py-0.5 font-mono text-xs font-bold text-tinta">
+                      {booking.code}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        booking.status === "completada"
+                          ? "bg-verde-soft text-verde"
+                          : "bg-amarillo/20 text-amarillo-ink"
+                      }`}
+                    >
+                      <CheckCircleIcon className="h-3 w-3" />
+                      {booking.status === "completada" ? "Completada" : "Confirmada"}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-2 font-display text-base font-bold text-tinta">
+                    {booking.experienceTitle}
+                  </h3>
+                  <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-rojo">
+                    <MapPinIcon className="h-3.5 w-3.5" />
+                    {booking.zone} · Con {booking.hostName}
+                  </p>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-arena-soft p-2.5 text-xs">
+                    <div>
+                      <span className="text-tinta-muted">Fecha</span>
+                      <p className="font-semibold text-tinta">{formatShortDate(booking.date)}</p>
+                    </div>
+                    <div>
+                      <span className="text-tinta-muted">Viajeros</span>
+                      <p className="font-semibold text-tinta tabular-nums">
+                        {booking.guests} {booking.guests === 1 ? "persona" : "personas"}
+                      </p>
+                    </div>
+                    <div className="col-span-2 flex items-center justify-between border-t border-border pt-2">
+                      <span className="text-tinta-muted">Total transparente</span>
+                      <span className="font-display text-sm font-extrabold text-tinta tabular-nums">
+                        {formatCOP(booking.totalAmount)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {booking.status !== "completada" && (
+                      <button
+                        type="button"
+                        onClick={() => onCompleteBooking(booking.id)}
+                        className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-tinta hover:bg-arena-soft"
+                      >
+                        Marcar realizada
+                      </button>
+                    )}
+
+                    {exp && !booking.reviewed && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenReview(exp, booking)}
+                        className="inline-flex items-center gap-1 rounded-full bg-verde px-3.5 py-1.5 text-xs font-semibold text-cal hover:bg-verde/90"
+                      >
+                        <StarIcon filled className="h-3.5 w-3.5 text-amarillo" />
+                        Calificar experiencia
+                      </button>
+                    )}
+
+                    {booking.reviewed && (
+                      <span className="text-xs font-medium text-verde">
+                        ✓ Reseña publicada
+                      </span>
+                    )}
+                  </div>
+                </article>
+              )
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+

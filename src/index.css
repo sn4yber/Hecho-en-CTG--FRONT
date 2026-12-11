@@ -1,24 +1,33 @@
 @import "tailwindcss";
-
-@custom-variant dark (&:where(.dark, .dark *));
+@import "./styles/template.css";
 
 @theme {
-  --color-background: oklch(1 0 0);
-  --color-foreground: oklch(0.145 0 0);
-  --color-muted-foreground: oklch(0.556 0 0);
-  --color-border: oklch(0.922 0 0);
-  --color-primary: oklch(0.205 0 0);
+  --color-arena: #F7EFDD;
+  --color-arena-soft: #FBF7EE;
+  --color-arena-deep: #EAE0CA;
+  --color-cal: #FFFFFF;
+  --color-tinta: #2A1B14;
+  --color-tinta-muted: #5C4A40;
+  --color-border: #E2D5BC;
+  --color-rojo: #C1272D;
+  --color-rojo-hover: #A31E23;
+  --color-amarillo: #F4B400;
+  --color-amarillo-ink: #5A4000;
+  --color-verde: #1F7A3E;
+  --color-verde-soft: #E9F5ED;
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
-.dark {
-  --color-background: oklch(0.145 0 0);
-  --color-foreground: oklch(0.985 0 0);
-  --color-muted-foreground: oklch(0.708 0 0);
-  --color-border: oklch(0.269 0 0);
-  --color-primary: oklch(0.985 0 0);
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-body {
-  background: var(--color-background);
-  color: var(--color-foreground);
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
