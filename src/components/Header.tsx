@@ -70,6 +70,13 @@ export function Header({
     }
   }, [profileMenuOpen])
 
+  const canOffer = accountRole === "turista" || accountRole === "prestador"
+  const panelLabel = {
+    turista: "Mi perfil",
+    prestador: "Panel de prestador",
+    enlace: "Panel de enlace local",
+    administracion: "Panel de administración",
+  }[accountRole]
   const highlighted = hover || (compact ? active : "")
   const run = (action: () => void) => {
     setOpen(false)
@@ -113,9 +120,11 @@ export function Header({
             </>
           ) : (
             <>
-              <button type="button" onClick={() => run(onOpenHostOnboarding)} className="hj-login" style={{ background: "var(--verde)", color: "#fff" }}>
-                <PlusIcon className="h-4 w-4" /><span>Prestar un servicio</span>
-              </button>
+              {canOffer && (
+                <button type="button" onClick={() => run(onOpenHostOnboarding)} className="hj-login" style={{ background: "var(--verde)", color: "#fff" }}>
+                  <PlusIcon className="h-4 w-4" /><span>Prestar un servicio</span>
+                </button>
+              )}
               <div className="relative" ref={profileMenuRef}>
                 <button
                   type="button"
@@ -139,17 +148,17 @@ export function Header({
                       <p className="truncate text-xs text-tinta-muted">{accountEmail}</p>
                     </div>
                     <div className="p-2.5">
-                      <button role="menuitem" type="button" onClick={() => run(onOpenAccount)} className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-left text-sm font-semibold transition hover:bg-arena-soft"><span>{accountRole === "prestador" ? "Panel de prestador" : "Mi perfil"}</span><span className="text-tinta-muted">→</span></button>
+                      <button role="menuitem" type="button" onClick={() => run(onOpenAccount)} className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-left text-sm font-semibold transition hover:bg-arena-soft"><span>{panelLabel}</span><span className="text-tinta-muted">→</span></button>
                       {accountRole === "turista" && <button role="menuitem" type="button" onClick={() => run(onOpenBookings)} className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-left text-sm font-medium transition hover:bg-arena-soft"><span>Mis viajes y reservas</span><span className="text-xs text-tinta-muted">{bookingsCount}</span></button>}
-                      <button role="menuitem" type="button" onClick={() => run(onOpenAccount)} className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-left text-sm font-medium transition hover:bg-arena-soft"><span>{accountRole === "prestador" ? "Experiencias y Reward Points" : "Favoritos y Reward Points"}</span><span className="text-tinta-muted">→</span></button>
+                      {canOffer && <button role="menuitem" type="button" onClick={() => run(onOpenAccount)} className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-left text-sm font-medium transition hover:bg-arena-soft"><span>{accountRole === "prestador" ? "Experiencias y Reward Points" : "Favoritos y Reward Points"}</span><span className="text-tinta-muted">→</span></button>}
                       {accountRoles.length > 1 && <button role="menuitem" type="button" onClick={() => run(() => onSwitchRole(accountRole === "turista" ? "prestador" : "turista"))} className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-left text-sm font-medium transition hover:bg-arena-soft"><span>Cambiar a {accountRole === "turista" ? "prestador" : "turista"}</span><span className="text-tinta-muted">↔</span></button>}
                     </div>
-                    <div className="border-y border-border px-3 py-3">
+                    {canOffer && <div className="border-y border-border px-3 py-3">
                       <button role="menuitem" type="button" onClick={() => run(onOpenHostOnboarding)} className="flex w-full items-center justify-between gap-3 rounded-2xl bg-verde-soft p-3.5 text-left transition hover:bg-[#dff0e4]">
                         <span className="min-w-0"><span className="block text-sm font-extrabold text-verde">{accountRole === "prestador" ? "Publica otra experiencia" : "Presta un servicio local"}</span><span className="mt-1 block text-xs leading-relaxed text-tinta-muted">Comparte tu oficio y recibe reservas desde tu barrio.</span></span>
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-verde text-white"><PlusIcon className="h-4 w-4" /></span>
                       </button>
-                    </div>
+                    </div>}
                     <button role="menuitem" type="button" onClick={() => run(onSignOut)} className="m-2.5 flex min-h-11 w-[calc(100%-20px)] items-center rounded-xl px-3 text-left text-sm font-semibold text-tinta-muted transition hover:bg-arena-soft hover:text-rojo">Cerrar sesión</button>
                   </div>
                 )}
@@ -166,7 +175,7 @@ export function Header({
             <>
               <button type="button" tabIndex={open ? 0 : -1} onClick={() => run(onOpenAccount)}><span>Hola, {accountName?.split(" ")[0]} · Mi cuenta</span><UserCircleIcon className="h-4 w-4" /></button>
               {accountRole === "turista" && <button type="button" tabIndex={open ? 0 : -1} onClick={() => run(onOpenBookings)}><span>Mis viajes y reservas</span><span className="hj-badge">{bookingsCount}</span></button>}
-              <button type="button" tabIndex={open ? 0 : -1} onClick={() => run(onOpenHostOnboarding)} className="!bg-verde-soft !text-verde"><span>Prestar un servicio</span><PlusIcon className="h-4 w-4" /></button>
+              {canOffer && <button type="button" tabIndex={open ? 0 : -1} onClick={() => run(onOpenHostOnboarding)} className="!bg-verde-soft !text-verde"><span>Prestar un servicio</span><PlusIcon className="h-4 w-4" /></button>}
               <button type="button" tabIndex={open ? 0 : -1} onClick={() => run(onSignOut)}><span>Cerrar sesión</span></button>
             </>
           ) : (

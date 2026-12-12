@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { CATEGORIES, UPCOMING_DATES, ZONES } from "@/data/seedExperiences"
-import type { NewHostAndExperiencePayload } from "@/hooks/useMarketplaceStore"
+import type { JoinServicePayload, NewHostAndExperiencePayload } from "@/hooks/useMarketplaceStore"
+import { evaluateOffers, getHostLevel, getPriceLabel, PRICE_RULES } from "@/services/priceRules"
 import type { Category, Experience, HostProfile, Zone } from "@/types/marketplace"
 import { formatCOP } from "@/utils/format"
 import { CheckCircleIcon, CloseIcon, ShieldCheckIcon } from "@/components/Icons"
@@ -10,7 +11,16 @@ interface HostOnboardingModalProps {
   providerName: string
   providerEmail: string
   onClose: () => void
+  /** Perfil ya creado: se salta el paso 1. */
+  currentHost: HostProfile | null
+  /** Quién lo presenta, cuando llega por la invitación de un enlace local. */
+  presentedBy?: string
+  initialZone?: Zone
+  /** Registro asistido: el enlace local llena los datos de otra persona. */
+  assisted: boolean
+  experiences: Experience[]
   onPublish: (payload: NewHostAndExperiencePayload) => { host: HostProfile; experience: Experience }
+  onJoinService: (payload: JoinServicePayload) => { host: HostProfile; experience: Experience } | null
   onViewPublished: (experience: Experience) => void
 }
 
@@ -37,8 +47,14 @@ export function HostOnboardingModal({
   open,
   providerName,
   providerEmail,
+  currentHost,
+  presentedBy,
+  initialZone = "La Boquilla",
+  assisted,
+  experiences,
   onClose,
   onPublish,
+  onJoinService,
   onViewPublished,
 }: HostOnboardingModalProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1)
@@ -53,11 +69,15 @@ export function HostOnboardingModal({
   const [phone, setPhone] = useState("")
   const [rntOrFormalId, setRntOrFormalId] = useState("")
   const [bio, setBio] = useState("")
-  const [checkIdentity, setCheckIdentity] = useState(true)
+  const [checkIdentity, setCheckIdentity] = useState(false)
+  const [acceptsTip, setAcceptsTip] = useState(false)
   const [checkFairPrice, setCheckFairPrice] = useState(true)
   const [checkSafePoint, setCheckSafePoint] = useState(true)
 
   // Step 2: Experience Details
+  const [serviceId, setServiceId] = useState("")
+  const [servicePrice, setServicePrice] = useState("")
+  const [serviceIncludes, setServiceIncludes] = useState("")
   const [title, setTitle] = useState("")
   const [subtitle, setSubtitle] = useState("")
   const [category, setCategory] = useState<Category>("Cultura y Música")
@@ -74,25 +94,47 @@ export function HostOnboardingModal({
   const [imageUrl, setImageUrl] = useState(IMAGE_PRESETS[0].url)
 
   const [error, setError] = useState("")
+  const [publishedHost, setPublishedHost] = useState<HostProfile | null>(null)
   const [publishedExp, setPublishedExp] = useState<Experience | null>(null)
 
   useEffect(() => {
     if (!open) return
-    setName(providerName)
+    setName(assisted ? "" : providerName)
     setAccountEmail(providerEmail)
+    setZone(currentHost?.zone ?? initialZone)
+    if (currentHost) setStep(2)
+    // Solo al abrir: repetirlo borraría lo que la persona está escribiendo.
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose()
     }
     window.addEventListener("keydown", handleKey)
     return () => window.removeEventListener("keydown", handleKey)
-  }, [open, onClose, providerName, providerEmail])
+  }, [open, onClose])
 
   if (!open) return null
 
+  const service = experiences.find((item) => item.id === serviceId)
+  const zoneServices = experiences.filter(
+    (item) => item.zone === zone && item.offers && !item.offers.some((offer) => offer.hostId === currentHost?.id)
+  )
+  const isContribution = Boolean(service?.suggestedContribution)
+  const price = Number(servicePrice)
+  const wouldBeReviewed =
+    service?.offers && price > 0 && price > evaluateOffers(service.offers).median * PRICE_RULES.reviewMultiplier
+
   const resetForm = () => {
     setStep(1)
-    setName(providerName)
-    setAccountEmail(providerEmail)
+    setName("")
+    setAccountEmail("")
+    setCheckIdentity(false)
+    setAcceptsTip(false)
+    setServiceId("")
+    setServicePrice("")
+    setServiceIncludes("")
     setBusinessName("")
     setRole("")
     setZone("La Boquilla")
@@ -109,6 +151,7 @@ export function HostOnboardingModal({
     setMeetingPoint("")
     setError("")
     setPublishedExp(null)
+    setPublishedHost(null)
   }
 
   const handleClose = () => {
@@ -118,12 +161,8 @@ export function HostOnboardingModal({
 
   const handleNextStep = (e: FormEvent) => {
     e.preventDefault()
-    if (!providerName.trim() || !providerEmail.trim() || !businessName.trim() || !role.trim()) {
-      setError("Completa tu emprendimiento y oficio local.")
-      return
-    }
-    if (!rntOrFormalId.trim()) {
-      setError("Ingresa tu número RNT o registro formal (ej. RNT-CTG-10294).")
+    if (!name.trim() || !businessName.trim() || !role.trim()) {
+      setError(assisted ? "Completa el nombre, el emprendimiento y el oficio." : "Completa tu emprendimiento y oficio local.")
       return
     }
     if (!checkIdentity || !checkFairPrice || !checkSafePoint) {
@@ -136,6 +175,43 @@ export function HostOnboardingModal({
 
   const handlePublishSubmit = (e: FormEvent) => {
     e.preventDefault()
+    const host = {
+      name: name.trim(),
+      businessName: businessName.trim(),
+      role: role.trim(),
+      zone,
+      yearsActive,
+      phone: phone.trim(),
+      rntOrFormalId: rntOrFormalId.trim().toUpperCase(),
+      bio: bio.trim(),
+      acceptsTip,
+      presentedBy,
+    }
+    const owner = {
+      accountEmail: assisted ? "" : accountEmail.trim().toLowerCase(),
+      existingHostId: currentHost?.id,
+      host,
+    }
+
+    if (service) {
+      if (!isContribution && !(price > 0)) {
+        setError("Escribe el precio total del servicio.")
+        return
+      }
+      const joined = onJoinService({
+        ...owner,
+        experienceId: service.id,
+        price: isContribution ? null : price,
+        includes: serviceIncludes.trim() || service.includes[0],
+      })
+      if (!joined) return
+      setError("")
+      setPublishedHost(joined.host)
+      setPublishedExp(joined.experience)
+      setStep(3)
+      return
+    }
+
     if (!title.trim() || !subtitle.trim() || !meetingPoint.trim()) {
       setError("Completa el título, descripción corta y punto de encuentro.")
       return
@@ -154,20 +230,8 @@ export function HostOnboardingModal({
       .map((s) => s.trim())
       .filter(Boolean)
 
-    const { experience } = onPublish({
-      accountEmail: providerEmail.trim().toLowerCase(),
-      host: {
-        name: providerName.trim(),
-        businessName: businessName.trim(),
-        role: role.trim(),
-        zone,
-        yearsActive,
-        phone: phone.trim() || "+57 300 000 0000",
-        rntOrFormalId: rntOrFormalId.trim().toUpperCase(),
-        bio:
-          bio.trim() ||
-          `Anfitrión formal de ${zone} comprometido con el turismo cercano y a precio justo.`,
-      },
+    const { host: savedHost, experience } = onPublish({
+      ...owner,
       experience: {
         title: title.trim(),
         subtitle: subtitle.trim(),
@@ -187,6 +251,7 @@ export function HostOnboardingModal({
     })
 
     setError("")
+    setPublishedHost(savedHost)
     setPublishedExp(experience)
     setStep(3)
   }
@@ -212,9 +277,9 @@ export function HostOnboardingModal({
               Portal de Prestadores Locales · yosoyctg
             </p>
             <h2 id="host-modal-title" className="mt-0.5 font-display text-xl font-extrabold text-tinta sm:text-2xl">
-              {step === 1 && "Paso 1: Regístrate y obtén el sello"}
-              {step === 2 && "Paso 2: Publica tu experiencia"}
-              {step === 3 && "¡Tu experiencia ya está en el mapa!"}
+              {step === 1 && (assisted ? "Registro asistido" : "Paso 1: Regístrate y obtén el sello")}
+              {step === 2 && (currentHost ? "Publica otro servicio" : "Paso 2: Publica tu servicio")}
+              {step === 3 && "¡Ya está publicado!"}
             </h2>
           </div>
           <button
@@ -230,13 +295,13 @@ export function HostOnboardingModal({
         {/* Stepper Indicator */}
         <div className="grid grid-cols-3 border-b border-border bg-cal text-center text-xs font-semibold">
           <div className={`py-2.5 ${step >= 1 ? "border-b-2 border-rojo text-rojo" : "text-tinta-muted"}`}>
-            1. Formalización
+            1. Perfil
           </div>
           <div className={`py-2.5 ${step >= 2 ? "border-b-2 border-amarillo text-amarillo-ink" : "text-tinta-muted"}`}>
-            2. Experiencia y tarifa
+            2. Servicio y precio
           </div>
           <div className={`py-2.5 ${step === 3 ? "border-b-2 border-verde text-verde" : "text-tinta-muted"}`}>
-            3. Visible y Justo
+            3. Publicado
           </div>
         </div>
 
@@ -244,10 +309,30 @@ export function HostOnboardingModal({
         {step === 1 && (
           <form onSubmit={handleNextStep} className="space-y-4 p-6">
             <div className="grid gap-4 sm:grid-cols-2">
+              {presentedBy && (
+                <p className="sm:col-span-2 rounded-2xl bg-verde-soft px-4 py-3 text-sm text-tinta">
+                  {assisted ? "Lo presenta" : "Te presenta"} <strong>{presentedBy}</strong>
+                </p>
+              )}
+              {assisted ? (
+                <div className="sm:col-span-2">
+                  <label htmlFor="host-name" className="block text-xs font-semibold text-tinta">
+                    Nombre del prestador *
+                  </label>
+                  <input
+                    id="host-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-border bg-cal px-3.5 py-2 text-sm text-tinta"
+                  />
+                </div>
+              ) : (
               <div className="sm:col-span-2 flex items-center gap-3 rounded-2xl border border-border bg-arena-soft p-3.5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-verde font-display text-sm font-extrabold text-white">{providerName.slice(0, 1).toUpperCase()}</span>
                 <span className="min-w-0"><span className="block text-[10px] font-extrabold uppercase tracking-[.14em] text-verde">Cuenta identificada</span><span className="block truncate text-sm font-bold text-tinta">{providerName}</span><span className="block truncate text-xs text-tinta-muted">{providerEmail}</span></span>
               </div>
+              )}
 
               <div>
                 <label htmlFor="host-business" className="block text-xs font-semibold text-tinta">
@@ -297,7 +382,7 @@ export function HostOnboardingModal({
 
               <div>
                 <label htmlFor="host-rnt" className="block text-xs font-semibold text-tinta">
-                  RNT o registro de formalización *
+                  RNT, si ya lo tienes
                 </label>
                 <input
                   id="host-rnt"
@@ -357,7 +442,7 @@ export function HostOnboardingModal({
             {/* Formalization Checklist */}
             <fieldset className="space-y-2 rounded-2xl border border-border bg-arena-soft p-4">
               <legend className="px-1 text-xs font-bold uppercase tracking-wider text-tinta">
-                Checklist Capa 1 · Formalización
+                Compromisos del Sello Local
               </legend>
               <label className="flex items-start gap-2.5 text-xs text-tinta">
                 <input
@@ -366,7 +451,11 @@ export function HostOnboardingModal({
                   onChange={(e) => setCheckIdentity(e.target.checked)}
                   className="mt-0.5 accent-rojo"
                 />
-                <span>Acredito identidad verificable y registro formal o asociación comunitaria activa.</span>
+                <span>
+                  {assisted
+                    ? "El prestador autoriza el uso de sus datos para publicar su perfil."
+                    : "Autorizo el uso de mis datos para publicar mi perfil."}
+                </span>
               </label>
               <label className="flex items-start gap-2.5 text-xs text-tinta">
                 <input
@@ -406,7 +495,7 @@ export function HostOnboardingModal({
                 type="submit"
                 className="rounded-full bg-rojo px-6 py-2 text-sm font-semibold text-cal hover:bg-rojo-hover"
               >
-                Continuar a mi experiencia →
+                Continuar
               </button>
             </div>
           </form>
@@ -415,6 +504,65 @@ export function HostOnboardingModal({
         {/* Step 2 Form */}
         {step === 2 && (
           <form onSubmit={handlePublishSubmit} className="space-y-4 p-6">
+            <div>
+              <label htmlFor="exp-service" className="ctg-label">¿Qué servicio {assisted ? "ofrece" : "ofreces"} en {zone}?</label>
+              <select
+                id="exp-service"
+                value={serviceId}
+                onChange={(e) => {
+                  const next = experiences.find((item) => item.id === e.target.value)
+                  setServiceId(e.target.value)
+                  setServiceIncludes(next?.includes[0] ?? "")
+                  setError("")
+                }}
+                className="ctg-input"
+              >
+                <option value="">Una experiencia propia</option>
+                {zoneServices.map((item) => (
+                  <option key={item.id} value={item.id}>{item.title}</option>
+                ))}
+              </select>
+            </div>
+
+            {service ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {isContribution ? (
+                  <p className="text-sm text-tinta sm:col-span-2">
+                    Funciona con aporte sugerido de <strong className="tabular-nums">{getPriceLabel(service)}</strong>, sin reserva.
+                  </p>
+                ) : (
+                  <div>
+                    <label htmlFor="service-price" className="ctg-label">Precio total (COP)</label>
+                    <input
+                      id="service-price"
+                      type="number"
+                      inputMode="numeric"
+                      min={1000}
+                      step={1000}
+                      value={servicePrice}
+                      onChange={(e) => setServicePrice(e.target.value)}
+                      aria-describedby="service-price-help"
+                      className="ctg-input tabular-nums"
+                    />
+                    <p id="service-price-help" className="mt-1.5 text-xs text-tinta-muted tabular-nums">
+                      {wouldBeReviewed
+                        ? "Está muy por encima de la zona: se publica en revisión y fuera del rango hasta que la administración lo acepte."
+                        : `Rango en ${zone}: ${getPriceLabel(service)}`}
+                    </p>
+                  </div>
+                )}
+                <div className={isContribution ? "sm:col-span-2" : undefined}>
+                  <label htmlFor="service-includes" className="ctg-label">Qué incluye</label>
+                  <input
+                    id="service-includes"
+                    value={serviceIncludes}
+                    onChange={(e) => setServiceIncludes(e.target.value)}
+                    className="ctg-input"
+                  />
+                </div>
+              </div>
+            ) : (
+            <>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label htmlFor="exp-title" className="block text-xs font-semibold text-tinta">
@@ -581,6 +729,21 @@ export function HostOnboardingModal({
               </div>
             </div>
 
+            </>
+            )}
+
+            {!currentHost && !isContribution && (
+              <label className="flex min-h-11 items-center gap-2.5 text-sm text-tinta">
+                <input
+                  type="checkbox"
+                  checked={acceptsTip}
+                  onChange={(e) => setAcceptsTip(e.target.checked)}
+                  className="h-4 w-4 accent-rojo"
+                />
+                {assisted ? "Recibe" : "Recibo"} propina voluntaria
+              </label>
+            )}
+
             {error && (
               <p role="alert" className="rounded-lg bg-rojo/10 px-3 py-2 text-xs font-medium text-rojo">
                 {error}
@@ -590,10 +753,10 @@ export function HostOnboardingModal({
             <div className="flex justify-between gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setStep(1)}
+                onClick={currentHost ? handleClose : () => setStep(1)}
                 className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-tinta hover:bg-arena-soft"
               >
-                ← Volver
+                {currentHost ? "Cancelar" : "Volver"}
               </button>
               <button
                 type="submit"
@@ -606,7 +769,7 @@ export function HostOnboardingModal({
         )}
 
         {/* Step 3: Confirmation */}
-        {step === 3 && publishedExp && (
+        {step === 3 && publishedExp && publishedHost && (
           <div className="space-y-5 p-6 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-verde-soft text-verde">
               <ShieldCheckIcon className="h-8 w-8" />
@@ -614,24 +777,30 @@ export function HostOnboardingModal({
 
             <div>
               <h3 className="font-display text-2xl font-extrabold text-tinta">
-                ¡Felicidades, {name}!
+                {assisted ? `${publishedHost.name} ya tiene perfil` : `¡Felicidades, ${publishedHost.name}!`}
               </h3>
               <p className="mx-auto mt-1.5 max-w-md text-sm text-tinta-muted">
-                Tu perfil y tu experiencia <strong className="text-tinta">"{publishedExp.title}"</strong> ya aparecen en{" "}
-                <strong className="text-tinta">{publishedExp.zone}</strong> para que viajeros te encuentren y reserven.
+                <strong className="text-tinta">{publishedExp.title}</strong> ya aparece en{" "}
+                <strong className="text-tinta">{publishedExp.zone}</strong> con nivel {getHostLevel(publishedHost)}.
               </p>
             </div>
 
             <div className="mx-auto flex max-w-sm flex-wrap justify-center gap-2">
+              {publishedHost.layers.includes("formal") && (
               <span className="inline-flex items-center gap-1 rounded-full bg-rojo px-3 py-1 text-xs font-semibold text-cal">
                 <CheckCircleIcon className="h-3.5 w-3.5" /> Capa 1 · Formal
               </span>
+              )}
+              {publishedHost.layers.includes("visible") && (
               <span className="inline-flex items-center gap-1 rounded-full bg-amarillo px-3 py-1 text-xs font-semibold text-tinta">
                 <CheckCircleIcon className="h-3.5 w-3.5" /> Capa 2 · Visible
               </span>
+              )}
+              {publishedHost.layers.includes("justo") && (
               <span className="inline-flex items-center gap-1 rounded-full bg-verde px-3 py-1 text-xs font-semibold text-cal">
                 <CheckCircleIcon className="h-3.5 w-3.5" /> Capa 3 · Justo
               </span>
+              )}
             </div>
 
             <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -644,14 +813,14 @@ export function HostOnboardingModal({
                 }}
                 className="rounded-full bg-tinta px-6 py-2.5 text-sm font-semibold text-cal hover:bg-tinta/90"
               >
-                Ver mi experiencia publicada
+                Ver en el catálogo
               </button>
               <button
                 type="button"
                 onClick={handleClose}
                 className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-tinta hover:bg-arena-soft"
               >
-                Ir al catálogo
+                Cerrar
               </button>
             </div>
           </div>

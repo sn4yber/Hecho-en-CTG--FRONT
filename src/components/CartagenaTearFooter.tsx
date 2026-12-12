@@ -55,7 +55,7 @@ function Cuadrilonga() {
   )
 }
 
-function Palenquera() {
+export function Palenquera() {
   const fruit: [number, number, number, string][] = [
     [30, 19, 8, RED], [44, 19, 8, FRUIT], [58, 19, 8, YEL], [72, 19, 8, "#5cc83a"], [86, 19, 8, RED],
     [37, 11, 7, YEL], [51, 11, 7, RED], [65, 11, 7, FRUIT], [79, 11, 7, "#5cc83a"],
@@ -86,7 +86,7 @@ function Palenquera() {
   )
 }
 
-function Chimba() {
+export function Chimba() {
   return (
     <svg viewBox="0 0 120 176" aria-hidden="true">
       <circle cx="60" cy="34" r="27" fill="#2a1408" stroke={INK} strokeWidth="1.5" />
@@ -150,7 +150,7 @@ function Pico() {
 }
 
 /** La chiva rumbera: parlantes en el techo (laten con el picó), rumberos adentro y la escalera atrás. */
-function Chiva() {
+export function Chiva() {
   const heads: [number, string, string][] = [[38, SKIN, YEL], [68, "#7a4325", "#fff"], [98, "#c98b5a", GRN], [128, "#8a4b2a", RED]]
   return (
     <svg viewBox="0 0 224 118" aria-hidden="true">

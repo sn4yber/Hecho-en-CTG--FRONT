@@ -1,16 +1,16 @@
 import { useEffect, useState, type FormEvent } from "react"
-import type { Experience } from "@/types/marketplace"
+import type { Booking, Experience } from "@/types/marketplace"
 import { CloseIcon, StarIcon } from "@/components/Icons"
 
 interface ReviewModalProps {
   experience: Experience | null
-  bookingId?: string
+  booking?: Booking
   defaultAuthorName?: string
   authorNameLocked?: boolean
   onClose: () => void
   onSubmitReview: (
     experienceId: string,
-    data: { authorName: string; rating: number; comment: string },
+    data: { authorName: string; rating: number; comment: string; chargedAsPublished?: boolean },
     bookingId?: string
   ) => void
 }
@@ -25,7 +25,7 @@ const RATING_LABELS: Record<number, string> = {
 
 export function ReviewModal({
   experience,
-  bookingId,
+  booking,
   defaultAuthorName = "",
   authorNameLocked = false,
   onClose,
@@ -34,14 +34,16 @@ export function ReviewModal({
   const [rating, setRating] = useState<number>(5)
   const [authorName, setAuthorName] = useState<string>(defaultAuthorName)
   const [comment, setComment] = useState<string>("")
+  const [charged, setCharged] = useState<boolean | null>(null)
   const [error, setError] = useState<string>("")
 
   useEffect(() => {
     setRating(5)
     setAuthorName(defaultAuthorName)
     setComment("")
+    setCharged(null)
     setError("")
-  }, [experience?.id, defaultAuthorName])
+  }, [experience?.id, booking?.id, defaultAuthorName])
 
   useEffect(() => {
     if (!experience) return
@@ -60,11 +62,11 @@ export function ReviewModal({
       setError("Escribe tu nombre para publicar la reseña.")
       return
     }
-    if (comment.trim().length < 10) {
-      setError("Cuéntanos un poco más (mínimo 10 caracteres) para ayudar a otros viajeros.")
+    if (charged === null) {
+      setError("Responde si te cobraron lo publicado.")
       return
     }
-    onSubmitReview(experience.id, { authorName, rating, comment }, bookingId)
+    onSubmitReview(experience.id, { authorName, rating, comment, chargedAsPublished: charged }, booking?.id)
     onClose()
   }
 
@@ -88,7 +90,10 @@ export function ReviewModal({
             <h2 id="review-modal-title" className="mt-1 font-display text-2xl font-bold text-tinta">
               Califica tu experiencia
             </h2>
-            <p className="mt-0.5 text-sm text-tinta-muted">{experience.title}</p>
+            <p className="mt-0.5 text-sm text-tinta-muted">
+              {experience.title}
+              {booking && ` · ${booking.hostName} · Código ${booking.code}`}
+            </p>
           </div>
           <button
             type="button"
@@ -101,6 +106,30 @@ export function ReviewModal({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <fieldset>
+            <legend className="text-sm font-semibold text-tinta">¿Te cobraron lo publicado?</legend>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {[true, false].map((value) => (
+                <label
+                  key={String(value)}
+                  className="ctg-btn ctg-btn--quiet cursor-pointer has-checked:border-tinta has-checked:bg-tinta has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-rojo"
+                >
+                  <input
+                    type="radio"
+                    name="charged-as-published"
+                    checked={charged === value}
+                    onChange={() => setCharged(value)}
+                    className="sr-only"
+                  />
+                  {value ? "Sí" : "No"}
+                </label>
+              ))}
+            </div>
+            {charged === false && (
+              <p className="mt-2 text-xs text-tinta-muted">Tu respuesta también se envía como reporte con código.</p>
+            )}
+          </fieldset>
+
           {/* Star Selector */}
           <div>
             <span className="block text-sm font-semibold text-tinta">Tu puntuación</span>
@@ -146,7 +175,7 @@ export function ReviewModal({
 
           <div>
             <label htmlFor="review-comment" className="block text-sm font-semibold text-tinta">
-              ¿Cómo te fue con el anfitrión y el precio?
+              Comentario (opcional)
             </label>
             <textarea
               id="review-comment"
@@ -164,7 +193,10 @@ export function ReviewModal({
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-2">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+            <a href="tel:123" className="mr-auto text-sm font-bold text-rojo underline underline-offset-4">
+              Emergencia: llamar al 123
+            </a>
             <button
               type="button"
               onClick={onClose}
@@ -176,7 +208,7 @@ export function ReviewModal({
               type="submit"
               className="rounded-full bg-verde px-5 py-2 text-sm font-semibold text-cal transition hover:bg-verde/90"
             >
-              Publicar reseña
+              Enviar
             </button>
           </div>
         </form>

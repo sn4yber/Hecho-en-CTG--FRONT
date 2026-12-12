@@ -3,8 +3,13 @@ export type Zone =
   | "Gran Malecón del Mar"
   | "Crespo"
   | "Marbella"
-  | "Getsemaní y Centro"
+  | "Centro"
+  | "Getsemaní"
+  | "San Diego"
+  | "Bocagrande"
   | "Tierra Bomba"
+  | "Bocachica"
+  | "Barú"
 
 export type Category =
   | "Gastronomía"
@@ -12,8 +17,12 @@ export type Category =
   | "Cultura y Música"
   | "Mar y Náutica"
   | "Arte y Oficios"
+  | "Playa y Descanso"
+  | "Alojamiento"
 
 export type TrustLayer = "formal" | "visible" | "justo"
+
+export type ProviderLevel = "Reconocido" | "Capacitado" | "Confiable" | "Formalizado"
 
 export interface HostProfile {
   id: string
@@ -28,6 +37,28 @@ export interface HostProfile {
   rntOrFormalId: string
   layers: TrustLayer[]
   avatarColor: string
+  level?: ProviderLevel
+  /** Enlace local que lo presenta. */
+  presentedBy?: string
+  /** Código corto del cartel: identifica al prestador, no a una reserva. */
+  shortCode?: string
+  paused?: boolean
+  completedModules?: number[]
+  /** Última vez que confirmó "sigo activo" (YYYY-MM-DD). */
+  lastActiveAt?: string
+  acceptsTip?: boolean
+}
+
+/** Oferta de un prestador dentro de un servicio que varios ofrecen en la misma zona. */
+export interface ServiceOffer {
+  hostId: string
+  /** Precio total del servicio en COP; null cuando funciona con aporte sugerido. */
+  price: number | null
+  /** Calificación de ejemplo del documento de fronting. */
+  baseRating: number | null
+  includes: string
+  /** Precio que la administración aceptó aunque supere el tope de revisión. */
+  acceptedPrice?: number
 }
 
 export interface Review {
@@ -37,6 +68,9 @@ export interface Review {
   comment: string
   createdAt: string
   verifiedBooking: boolean
+  /** Prestador calificado cuando la experiencia reúne varias ofertas. */
+  hostId?: string
+  chargedAsPublished?: boolean
 }
 
 export interface PriceBreakdown {
@@ -65,6 +99,9 @@ export interface Experience {
   reviews: Review[]
   featured?: boolean
   createdAt: string
+  /** Presente cuando es un servicio con varios prestadores para comparar. */
+  offers?: ServiceOffer[]
+  suggestedContribution?: { min: number; max: number }
 }
 
 export interface Booking {
@@ -87,6 +124,34 @@ export interface Booking {
   status: "confirmada" | "completada"
   reviewed: boolean
   createdAt: string
+  /** Valor pagado al reservar (10 % con tope). */
+  deposit?: number
+  /** Código que generó el prestador para alguien que llegó sin reserva. */
+  walkIn?: boolean
+}
+
+export type ReportStatus = "abierto" | "confirmado" | "descartado"
+
+export interface ProviderReport {
+  id: string
+  hostId: string
+  /** Sin código se lee, pero no suma para pausar. */
+  code?: string
+  reporterId: string
+  comment: string
+  status: ReportStatus
+  liaisonContext?: string
+  providerReply?: string
+  appealedAt?: string
+  createdAt: string
+}
+
+export interface AuditEntry {
+  id: string
+  at: string
+  actor: "Administración" | "Prestador" | "Enlace local"
+  action: string
+  hostId: string
 }
 
 export type SortOption = "recomendadas" | "menor-precio" | "mejor-calificadas" | "recientes"

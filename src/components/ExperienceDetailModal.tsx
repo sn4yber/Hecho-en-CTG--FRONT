@@ -10,6 +10,9 @@ import {
 import type { SheetRect } from "@/components/CoverflowSection"
 import type { Booking, Experience, HostProfile } from "@/types/marketplace"
 import type { AccountProfile } from "@/types/accounts"
+import { BookingPass } from "@/components/BookingPass"
+import { ServiceOffers } from "@/components/ServiceOffers"
+import { getDeposit, getHostLevel, getOnSiteAmount, getPriceLabel, PRICE_RULES } from "@/services/priceRules"
 import { formatCOP, formatShortDate, getAverageRating, getInitials } from "@/utils/format"
 import {
   CalendarIcon,
@@ -25,6 +28,9 @@ import {
 interface ExperienceDetailModalProps {
   experience: Experience | null
   host: HostProfile | null
+  hostsById: Map<string, HostProfile>
+  /** Prestador ya elegido, p. ej. al llegar desde el QR de su cartel. */
+  initialHostId?: string
   fromRect?: SheetRect | null
   reduced: boolean
   getRect?: () => SheetRect | null
@@ -44,11 +50,14 @@ interface ExperienceDetailModalProps {
   }) => Booking
   onOpenAccount: () => void
   onOpenBookings: () => void
+  onReport: (host: HostProfile) => void
 }
 
 export function ExperienceDetailModal({
   experience,
-  host,
+  host: mainHost,
+  hostsById,
+  initialHostId,
   fromRect,
   reduced,
   getRect,
@@ -59,6 +68,7 @@ export function ExperienceDetailModal({
   onCreateBooking,
   onOpenAccount,
   onOpenBookings,
+  onReport,
 }: ExperienceDetailModalProps) {
   const [st, setSt] = useState<"from" | "open" | "closing">("from")
   const [vp, setVp] = useState({ w: 1280, h: 800 })
@@ -66,6 +76,11 @@ export function ExperienceDetailModal({
     fromRect ?? { left: 200, top: 120, width: 372, height: 488 }
   )
   const closeBtn = useRef<HTMLButtonElement | null>(null)
+
+  const [pickedHostId, setPickedHostId] = useState(initialHostId)
+  // Si el prestador elegido dejó de estar visible, se muestra el primero de la lista.
+  const offer = experience?.offers?.find((item) => item.hostId === pickedHostId) ?? experience?.offers?.[0]
+  const host = offer ? hostsById.get(offer.hostId) ?? null : mainHost
 
   const [selectedDate, setSelectedDate] = useState<string>("")
   const [guests, setGuests] = useState<number>(2)
@@ -128,7 +143,10 @@ export function ExperienceDetailModal({
 
   useEffect(() => {
     if (!experience) return
-    const key = (e: KeyboardEvent) => e.key === "Escape" && handleClose()
+    const key = (e: KeyboardEvent) => {
+      // Un diálogo encima (reporte o cuenta) cierra primero.
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) handleClose()
+    }
     window.addEventListener("keydown", key)
     const html = document.documentElement
     const was = html.style.overflow
@@ -149,8 +167,10 @@ export function ExperienceDetailModal({
       ? { left: (vp.w - W) / 2, top: (vp.h - H) / 2, width: W, height: H, borderRadius: 30 }
       : { ...rect, borderRadius: 26 }
 
-  const { avg, count } = getAverageRating(experience.reviews)
-  const totalAmount = experience.pricePerPerson * guests
+  const reviews = offer ? experience.reviews.filter((item) => item.hostId === offer.hostId) : experience.reviews
+  const { avg, count } = getAverageRating(reviews)
+  const totalAmount = offer ? offer.price ?? 0 : experience.pricePerPerson * guests
+  const deposit = getDeposit(totalAmount)
   const hostAmount = Math.round((totalAmount * experience.priceBreakdown.hostSharePct) / 100)
   const suppliesAmount = Math.round((totalAmount * experience.priceBreakdown.suppliesPct) / 100)
   const platformAmount = totalAmount - hostAmount - suppliesAmount
@@ -200,7 +220,13 @@ export function ExperienceDetailModal({
       >
         {/* Left Media Column */}
         <div className="hj-sheet-media">
-          <img src={experience.imageUrl} alt={experience.imageAlt} />
+          {experience.imageUrl ? (
+            <img src={experience.imageUrl} alt={experience.imageAlt} />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-verde">
+              <LocalSealIcon className="h-40 w-40 max-md:h-24 max-md:w-24" />
+            </div>
+          )}
           <div className="hj-sheet-cap">
             <div>
               <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-cal/95 px-2.5 py-0.5 text-[11px] font-bold text-tinta">
@@ -210,7 +236,7 @@ export function ExperienceDetailModal({
               </span>
               <h3>{experience.title}</h3>
             </div>
-            <span className="hj-price">{formatCOP(experience.pricePerPerson)}</span>
+            {!offer && <span className="hj-price">{getPriceLabel(experience)}</span>}
           </div>
         </div>
 
@@ -229,7 +255,8 @@ export function ExperienceDetailModal({
         <div className="hj-sheet-body">
           <div className="flex flex-wrap items-center justify-between gap-2 pr-10">
             <span className="hj-pill" style={{ height: 32, padding: "0 16px" }}>
-              {experience.category} · {experience.durationHours} h
+              {experience.category}
+              {!offer && ` · ${experience.durationHours} h`}
             </span>
             <button
               type="button"
@@ -249,13 +276,27 @@ export function ExperienceDetailModal({
           <h2 className="mt-4 font-display text-2xl font-extrabold leading-tight text-tinta sm:text-3xl">
             {experience.title}
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-tinta-muted">{experience.subtitle}</p>
+          {experience.subtitle && (
+            <p className="mt-1.5 text-sm leading-relaxed text-tinta-muted">{experience.subtitle}</p>
+          )}
 
           <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-rojo">
             <MapPinIcon className="h-4 w-4 shrink-0" />
-            Punto de encuentro: {experience.meetingPoint}
+            {experience.meetingPoint ? `Punto de encuentro: ${experience.meetingPoint}` : experience.zone}
           </p>
 
+          {offer ? (
+            <ServiceOffers
+              experience={experience}
+              hostsById={hostsById}
+              selectedHostId={offer.hostId}
+              onSelect={(hostId) => {
+                setPickedHostId(hostId)
+                setConfirmedBooking(null)
+              }}
+            />
+          ) : (
+          <>
           {/* Host Card */}
           <div className="mt-4 rounded-2xl border border-border bg-arena-soft p-4">
             <div className="flex items-start gap-3">
@@ -271,16 +312,17 @@ export function ExperienceDetailModal({
                   <p className="font-display text-sm font-bold text-tinta">
                     {host.name} · {host.businessName}
                   </p>
-                  <span className="rounded bg-cal px-1.5 py-0.5 font-mono text-[10px] font-bold text-tinta border border-border">
-                    {host.rntOrFormalId}
+                  <span className="rounded border border-border bg-cal px-1.5 py-0.5 text-[10px] font-bold text-tinta">
+                    {host.rntOrFormalId || getHostLevel(host)}
                   </span>
                 </div>
                 <p className="text-xs text-tinta-muted">{host.bio}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-bold">
-                  <span className="rounded-full bg-rojo px-2 py-0.5 text-cal">Formal</span>
-                  <span className="rounded-full bg-amarillo px-2 py-0.5 text-tinta">Visible</span>
-                  <span className="rounded-full bg-verde px-2 py-0.5 text-cal">Justo</span>
+                  {host.layers.includes("formal") && <span className="rounded-full bg-rojo px-2 py-0.5 text-cal">Formal</span>}
+                  {host.layers.includes("visible") && <span className="rounded-full bg-amarillo px-2 py-0.5 text-tinta">Visible</span>}
+                  {host.layers.includes("justo") && <span className="rounded-full bg-verde px-2 py-0.5 text-cal">Justo</span>}
                 </div>
+                {host.presentedBy && <p className="mt-2 text-xs text-tinta-muted">Presentado por {host.presentedBy}</p>}
               </div>
             </div>
           </div>
@@ -339,20 +381,23 @@ export function ExperienceDetailModal({
             </div>
           </div>
 
+          </>
+          )}
+
           {/* Booking Form OR Confirmation */}
+          {offer?.price !== null && (
           <div className="mt-5 rounded-2xl border border-border bg-arena-soft p-4">
             {confirmedBooking ? (
               <div className="space-y-3">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-verde-soft px-3 py-1 text-xs font-bold text-verde">
-                  <CheckCircleIcon className="h-4 w-4" />
-                  Reserva confirmada · Código {confirmedBooking.code}
-                </div>
-                <p className="text-xs text-tinta-muted">
+                <p role="status" className="inline-flex items-center gap-1.5 text-sm font-bold text-verde">
+                  <CheckCircleIcon className="h-5 w-5" />
+                  Reserva confirmada con {confirmedBooking.hostName}
+                </p>
+                <BookingPass booking={confirmedBooking} />
+                <p className="text-xs text-tinta-muted tabular-nums">
                   {formatShortDate(confirmedBooking.date)} · {confirmedBooking.guests}{" "}
-                  {confirmedBooking.guests === 1 ? "persona" : "personas"} · Total:{" "}
-                  <strong className="text-tinta tabular-nums">
-                    {formatCOP(confirmedBooking.totalAmount)}
-                  </strong>
+                  {confirmedBooking.guests === 1 ? "persona" : "personas"} · Reserva pagada:{" "}
+                  {formatCOP(confirmedBooking.deposit ?? 0)} (pago simulado)
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -372,17 +417,14 @@ export function ExperienceDetailModal({
                 <p className="font-display text-lg font-extrabold text-tinta">Identifícate para reservar</p>
                 <p className="text-sm leading-relaxed text-tinta-muted">Cada reserva queda vinculada al perfil de la persona que viaja. En esta demo puedes elegir un usuario de prueba.</p>
                 <button type="button" onClick={onOpenAccount} className="w-full rounded-full bg-verde py-3 text-sm font-bold text-cal transition hover:bg-[#176332] active:scale-[0.99]">
-                  {account?.role === "prestador" ? "Cambiar a perfil de turista" : "Elegir perfil de turista"}
+                  {account ? "Cambiar a perfil de turista" : "Elegir perfil de turista"}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleBookingSubmit} className="space-y-3">
                 <div className="flex items-baseline justify-between">
                   <span className="font-display text-lg font-extrabold text-tinta tabular-nums">
-                    Reservar · {formatCOP(experience.pricePerPerson)} / pers.
-                  </span>
-                  <span className="text-xs font-semibold text-tinta-muted tabular-nums">
-                    Total: <strong className="text-verde">{formatCOP(totalAmount)}</strong>
+                    {offer ? `Reservar con ${host.name}` : `Reservar · ${formatCOP(experience.pricePerPerson)} / pers.`}
                   </span>
                 </div>
 
@@ -449,10 +491,26 @@ export function ExperienceDetailModal({
                   className="w-full rounded-xl border border-border bg-cal px-3 py-2 text-xs text-tinta"
                 />
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-tinta-muted tabular-nums">
-                  <span>Ingreso directo al anfitrión: {formatCOP(hostAmount)}</span>
-                  <span>Insumos y verificación: {formatCOP(suppliesAmount + platformAmount)}</span>
-                </div>
+                {!offer && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-tinta-muted tabular-nums">
+                    <span>Ingreso directo al anfitrión: {formatCOP(hostAmount)}</span>
+                    <span>Insumos y verificación: {formatCOP(suppliesAmount + platformAmount)}</span>
+                  </div>
+                )}
+
+                <dl className="space-y-1.5 border-t border-border pt-3 text-sm tabular-nums">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="text-tinta-muted">Prestador, en el lugar</dt>
+                    <dd className="font-bold text-tinta">{formatCOP(getOnSiteAmount(totalAmount, deposit))}</dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="text-tinta-muted">Reserva, pago ahora</dt>
+                    <dd className="font-display text-lg font-extrabold text-tinta">{formatCOP(deposit)}</dd>
+                  </div>
+                </dl>
+                <p className="text-xs text-tinta-muted tabular-nums">
+                  La reserva tiene un tope visible: nunca pagas más de {formatCOP(PRICE_RULES.depositCap)}. En este prototipo el pago es simulado.
+                </p>
 
                 {formError && (
                   <p role="alert" className="text-xs font-semibold text-rojo">
@@ -462,30 +520,32 @@ export function ExperienceDetailModal({
 
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-rojo py-2.5 text-sm font-bold text-cal transition hover:bg-rojo-hover"
+                  className="ctg-btn ctg-btn--primary w-full"
                 >
-                  Confirmar reserva · {formatCOP(totalAmount)}
+                  Pagar reserva · {formatCOP(deposit)}
                 </button>
               </form>
             )}
           </div>
 
+          )}
+
           {/* Reviews */}
           <div className="mt-5">
             <div className="flex items-center justify-between">
               <h4 className="font-display text-sm font-bold text-tinta">
-                Reseñas verificadas {count > 0 && `(${avg.toFixed(1)} ★ · ${count})`}
+                Reseñas verificadas {count > 0 && `(${avg.toFixed(1)} de 5 · ${count})`}
               </h4>
-              <span className="text-right text-[11px] font-semibold text-tinta-muted">Solo reseñas de reservas completadas</span>
+              <span className="text-right text-[11px] font-semibold text-tinta-muted">Calificación con código</span>
             </div>
 
-            {experience.reviews.length === 0 ? (
+            {count === 0 ? (
               <p className="mt-2 text-xs text-tinta-muted">
-                Aún no hay reseñas para esta experiencia. ¡Sé la primera persona en calificarla!
+                Aún no hay reseñas {offer ? `de ${host.name}` : "para esta experiencia"}. Se califica con el código de la reserva.
               </p>
             ) : (
               <div className="mt-2 space-y-2">
-                {experience.reviews.map((rev) => (
+                {reviews.map((rev) => (
                   <div key={rev.id} className="rounded-xl border border-border bg-cal p-3 text-xs">
                     <div className="flex items-center justify-between font-semibold text-tinta">
                       <span>{rev.authorName}</span>
@@ -494,12 +554,25 @@ export function ExperienceDetailModal({
                         {rev.rating}.0
                       </span>
                     </div>
-                    <p className="mt-1 text-tinta-muted">{rev.comment}</p>
+                    {rev.comment && <p className="mt-1 text-tinta-muted">{rev.comment}</p>}
+                    {rev.chargedAsPublished !== undefined && (
+                      <p className="mt-1 font-semibold text-tinta">
+                        {rev.chargedAsPublished ? "Le cobraron lo publicado" : "No le cobraron lo publicado"}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => onReport(host)}
+            className="mt-5 min-h-11 self-start text-sm font-bold text-rojo underline underline-offset-4"
+          >
+            Reportar a {host.name}
+          </button>
         </div>
       </div>
     </>

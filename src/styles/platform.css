@@ -1,0 +1,75 @@
+/* Piezas compartidas por el detalle, los reportes y los paneles de cuenta. */
+.ctg-label { display: block; font-size: 13px; font-weight: 600; color: var(--color-tinta); }
+.ctg-input {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border: 1px solid #a8977d;
+  border-radius: 14px;
+  background: var(--color-cal);
+  font-size: 15px;
+  color: var(--color-tinta);
+  transition: border-color .15s;
+}
+.ctg-input::placeholder { color: #857468; text-transform: none; }
+.ctg-error { border-radius: 12px; background: rgb(193 39 45 / .1); padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--color-rojo-hover); }
+
+.ctg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color .15s, border-color .15s, color .15s, transform .16s cubic-bezier(.23, 1, .32, 1);
+}
+.ctg-btn:active:not(:disabled) { transform: scale(.97); }
+.ctg-btn:disabled { opacity: .5; cursor: not-allowed; }
+.ctg-btn--primary { background: var(--color-rojo); color: #fff; }
+.ctg-btn--verde { background: var(--color-verde); color: #fff; }
+.ctg-btn--quiet { border-color: var(--color-border); background: var(--color-cal); color: var(--color-tinta); }
+
+.ctg-icon-btn { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin: -8px -8px 0 0; border-radius: 999px; color: var(--color-tinta-muted); transition: background-color .15s, color .15s; }
+
+/* Fila de prestador: toda la fila es el control. */
+.ctg-offer { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; cursor: pointer; transition: background-color .15s; }
+.ctg-offer input { flex: none; width: 18px; height: 18px; accent-color: var(--color-rojo); }
+.ctg-offer:has(:checked) { background: var(--color-arena-soft); }
+.ctg-offer:has(:focus-visible) { outline: 2px solid var(--color-rojo); outline-offset: -2px; }
+.ctg-range-dot { transform: translate(-50%, -50%); transition: left .22s cubic-bezier(.77, 0, .175, 1); }
+
+dialog.ctg-dialog--form { max-width: min(32rem, calc(100vw - 1.5rem)); overflow-y: auto; }
+
+/* Pestañas de los paneles */
+.ctg-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--color-border); scrollbar-width: none; }
+.ctg-tab { position: relative; flex: none; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 600; color: var(--color-tinta-muted); transition: color .15s; }
+.ctg-tab::after { content: ""; position: absolute; inset: auto 14px -1px; height: 3px; border-radius: 3px 3px 0 0; background: transparent; }
+.ctg-tab[aria-selected="true"] { color: var(--color-tinta); }
+.ctg-tab[aria-selected="true"]::after { background: var(--color-rojo); }
+.ctg-tab:focus-visible { outline: 2px solid var(--color-rojo); outline-offset: -3px; border-radius: 10px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .ctg-btn--primary:hover:not(:disabled) { background: var(--color-rojo-hover); }
+  .ctg-btn--verde:hover:not(:disabled) { background: #176332; }
+  .ctg-btn--quiet:hover:not(:disabled) { border-color: var(--color-tinta); }
+  .ctg-icon-btn:hover, .ctg-offer:hover { background: var(--color-arena-soft); }
+  .ctg-tab:hover { color: var(--color-tinta); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctg-btn, .ctg-range-dot { transition: none; }
+  .ctg-btn:active:not(:disabled) { transform: none; }
+}
+
+/* Al imprimir desde Mi sello sale solo el cartel. */
+@media print {
+  body:has(.ctg-poster) * { visibility: hidden; }
+  body:has(.ctg-poster) .ctg-poster, body:has(.ctg-poster) .ctg-poster * { visibility: visible; }
+  body:has(.ctg-poster) dialog.ctg-dialog { position: absolute; inset: 0; max-width: none; max-height: none; transform: none; animation: none; opacity: 1; overflow: visible; }
+  body:has(.ctg-poster) dialog.ctg-dialog * { overflow: visible; max-height: none; }
+  .ctg-poster { position: fixed !important; inset: 0; width: 100%; max-width: none !important; justify-content: center; border: 0 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

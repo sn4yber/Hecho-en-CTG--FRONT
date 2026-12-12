@@ -1,4 +1,6 @@
-export type AccountRole = "turista" | "prestador"
+import type { Zone } from "@/types/marketplace"
+
+export type AccountRole = "turista" | "prestador" | "enlace" | "administracion"
 export type AuthProvider = "email" | "google"
 
 export interface RewardActivity {
@@ -16,6 +18,8 @@ export interface AccountProfile {
   fullName: string
   email: string
   hostId?: string
+  /** Zona que representa un enlace local. */
+  zone?: Zone
   joinedAt: string
   points: number
   avatarColor: string

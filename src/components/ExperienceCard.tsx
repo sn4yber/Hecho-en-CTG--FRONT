@@ -1,6 +1,7 @@
 import { useState } from "react"
 import type { Experience, HostProfile } from "@/types/marketplace"
-import { formatCOP, getAverageRating } from "@/utils/format"
+import { getPriceLabel } from "@/services/priceRules"
+import { getAverageRating } from "@/utils/format"
 import { ClockIcon, HeartIcon, MapPinIcon, StarIcon, UsersIcon, VerifiedBadgeIcon } from "@/components/Icons"
 
 interface ExperienceCardProps {
@@ -20,8 +21,9 @@ export function ExperienceCard({
   onSelect,
   imageLoading = "lazy",
 }: ExperienceCardProps) {
-  const [imgError, setImgError] = useState(false)
+  const [imgError, setImgError] = useState(!experience.imageUrl)
   const { avg, count } = getAverageRating(experience.reviews)
+  const offerCount = experience.offers?.length ?? 0
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-cal transition duration-200 hover:-translate-y-0.5 hover:border-tinta/30 hover:shadow-md">
@@ -100,11 +102,18 @@ export function ExperienceCard({
           {experience.title}
         </h3>
         <p className="mt-1 text-xs text-tinta-muted line-clamp-1">
-          Con <span className="font-semibold text-tinta">{host.name}</span> · {host.role}
+          {offerCount > 1 ? (
+            <span className="font-semibold text-tinta">{offerCount} prestadores para comparar</span>
+          ) : (
+            <>
+              Con <span className="font-semibold text-tinta">{host.name}</span>
+              {!experience.offers && ` · ${host.role}`}
+            </>
+          )}
         </p>
 
         {/* 4. Numeric Rating + Review Count (or clean empty state) */}
-        <div className="mt-3 flex items-center gap-1.5 text-xs">
+        {!experience.offers && <div className="mt-3 flex items-center gap-1.5 text-xs">
           {count > 0 ? (
             <>
               <StarIcon filled className="h-3.5 w-3.5 text-amarillo" />
@@ -119,17 +128,23 @@ export function ExperienceCard({
               Nueva · Sin reseñas aún
             </span>
           )}
-        </div>
+        </div>}
 
         {/* 5. Transparent Price per Person + Duration / Capacity */}
         <div className="mt-auto flex items-end justify-between gap-2 border-t border-border/80 pt-3.5 mt-4">
           <div>
             <p className="font-display text-lg font-extrabold text-tinta tabular-nums leading-none">
-              {formatCOP(experience.pricePerPerson)}
+              {getPriceLabel(experience)}
             </p>
-            <p className="mt-0.5 text-[11px] text-tinta-muted">por persona · precio final</p>
+            <p className="mt-0.5 text-[11px] text-tinta-muted">
+              {experience.suggestedContribution
+                ? "aporte sugerido"
+                : experience.offers
+                ? `rango en ${experience.zone} · precio total`
+                : "por persona · precio final"}
+            </p>
           </div>
-          <div className="flex items-center gap-2.5 text-[11px] font-medium text-tinta-muted tabular-nums">
+          {!experience.offers && <div className="flex items-center gap-2.5 text-[11px] font-medium text-tinta-muted tabular-nums">
             <span className="inline-flex items-center gap-1">
               <ClockIcon className="h-3.5 w-3.5" />
               {experience.durationHours} h
@@ -138,7 +153,7 @@ export function ExperienceCard({
               <UsersIcon className="h-3.5 w-3.5" />
               Hasta {experience.maxGuests}
             </span>
-          </div>
+          </div>}
         </div>
       </button>
     </article>

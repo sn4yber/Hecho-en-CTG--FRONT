@@ -1,4 +1,6 @@
-import { useEffect } from "react"
+import { useEffect, useState, type FormEvent } from "react"
+import { QrCode } from "@/components/QrCode"
+import { getOnSiteAmount } from "@/services/priceRules"
 import type { Booking, Experience } from "@/types/marketplace"
 import { formatCOP, formatShortDate } from "@/utils/format"
 import { CheckCircleIcon, CloseIcon, MapPinIcon, StarIcon, TicketIcon } from "@/components/Icons"
@@ -10,6 +12,8 @@ interface BookingsDrawerProps {
   onClose: () => void
   onCompleteBooking: (bookingId: string) => void
   onOpenReview: (experience: Experience, booking: Booking) => void
+  /** Une un código recibido sin reserva; false si no existe o ya se usó. */
+  onClaimCode: (code: string) => boolean
 }
 
 export function BookingsDrawer({
@@ -19,6 +23,7 @@ export function BookingsDrawer({
   onClose,
   onCompleteBooking,
   onOpenReview,
+  onClaimCode,
 }: BookingsDrawerProps) {
   useEffect(() => {
     if (!open) return
@@ -93,7 +98,7 @@ export function BookingsDrawer({
                   className="rounded-2xl border border-border bg-cal p-4 shadow-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-arena-soft px-2 py-0.5 font-mono text-xs font-bold text-tinta">
+                    <span className="font-display text-2xl font-extrabold leading-none tracking-tight text-tinta tabular-nums">
                       {booking.code}
                     </span>
                     <span
@@ -128,12 +133,30 @@ export function BookingsDrawer({
                       </p>
                     </div>
                     <div className="col-span-2 flex items-center justify-between border-t border-border pt-2">
-                      <span className="text-tinta-muted">Total transparente</span>
+                      <span className="text-tinta-muted">Prestador, en el lugar</span>
                       <span className="font-display text-sm font-extrabold text-tinta tabular-nums">
-                        {formatCOP(booking.totalAmount)}
+                        {formatCOP(getOnSiteAmount(booking.totalAmount, booking.deposit ?? 0))}
                       </span>
                     </div>
+                    {booking.deposit !== undefined && (
+                      <div className="col-span-2 flex items-center justify-between">
+                        <span className="text-tinta-muted">Reserva, ya pagada</span>
+                        <span className="font-semibold text-tinta tabular-nums">{formatCOP(booking.deposit)}</span>
+                      </div>
+                    )}
                   </div>
+
+                  {!booking.reviewed && (
+                    <details className="mt-3 text-xs text-tinta-muted">
+                      <summary className="min-h-8 cursor-pointer font-bold text-tinta">Mostrar QR al prestador</summary>
+                      <QrCode
+                        value={booking.code}
+                        label={`Código QR de la reserva ${booking.code}`}
+                        className="mt-1 h-40 w-40 rounded-xl border border-border"
+                      />
+                      <p className="mt-2">Sirve una sola vez, para calificar.</p>
+                    </details>
+                  )}
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {booking.status !== "completada" && (
@@ -159,7 +182,7 @@ export function BookingsDrawer({
 
                     {booking.reviewed && (
                       <span className="text-xs font-medium text-verde">
-                        ✓ Reseña publicada
+                        Código usado · Reseña publicada
                       </span>
                     )}
                   </div>
@@ -167,9 +190,48 @@ export function BookingsDrawer({
               )
             })
           )}
+          <ClaimCode onClaim={onClaimCode} />
         </div>
       </div>
     </div>
+  )
+}
+
+function ClaimCode({ onClaim }: { onClaim: (code: string) => boolean }) {
+  const [code, setCode] = useState("")
+  const [error, setError] = useState("")
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    if (onClaim(code)) {
+      setCode("")
+      setError("")
+    } else {
+      setError("Ese código no existe o ya se usó. Revísalo con el prestador.")
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="border-t border-border pt-4">
+      <label htmlFor="claim-code" className="ctg-label">¿Te atendieron sin reserva?</label>
+      <p className="mt-0.5 text-xs text-tinta-muted">Escribe el código que te dio el prestador para calificarlo.</p>
+      <div className="flex items-end gap-2">
+        <input
+          id="claim-code"
+          value={code}
+          onChange={(event) => {
+            setCode(event.target.value)
+            setError("")
+          }}
+          placeholder="K7-48"
+          autoCapitalize="characters"
+          autoComplete="off"
+          className="ctg-input uppercase tabular-nums"
+        />
+        <button type="submit" disabled={!code.trim()} className="ctg-btn ctg-btn--verde">Usar código</button>
+      </div>
+      {error && <p role="alert" className="ctg-error mt-2">{error}</p>}
+    </form>
   )
 }
 

@@ -9,14 +9,20 @@ import { Footer } from "@/components/Footer"
 import { Header } from "@/components/Header"
 import { HeroSection } from "@/components/HeroSection"
 import { HostOnboardingModal } from "@/components/HostOnboardingModal"
+import type { PlatformData } from "@/components/panels/types"
+import { ReportModal } from "@/components/ReportModal"
 import { ReviewModal } from "@/components/ReviewModal"
 import { TrustSection } from "@/components/TrustSection"
 import { useMarketplaceStore } from "@/hooks/useMarketplaceStore"
 import { useAccountStore } from "@/hooks/useAccountStore"
+import { useTrustStore } from "@/hooks/useTrustStore"
+import { liaisonName } from "@/data/seedServices"
+import { ZONES } from "@/data/seedExperiences"
+import { getExperienceRating, getShortCode, isOfferedBy, toPublicExperience } from "@/services/priceRules"
 import { DEMO_REWARD_RULES } from "@/services/rewardRules"
 import type { AccountRole } from "@/types/accounts"
-import type { Booking, Experience, FilterState } from "@/types/marketplace"
-import { getAverageRating } from "@/utils/format"
+import type { Booking, Experience, FilterState, HostProfile, Zone } from "@/types/marketplace"
+import { toLocalISODate } from "@/utils/format"
 import { useReducedMotion } from "@/utils/templateMotion"
 
 const DEFAULT_FILTERS: FilterState = {
@@ -48,18 +54,30 @@ export default function App() {
     favorites,
     toggleFavorite,
     addExperienceWithHost,
+    joinService,
+    updateHost,
+    updateExperience,
+    updateOffer,
+    createWalkIn,
+    claimCode,
     createBooking,
     completeBooking,
     addReview,
   } = useMarketplaceStore()
   const accountStore = useAccountStore()
+  const trust = useTrustStore({ updateHost, updateOffer })
 
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
   const [sheetState, setSheetState] = useState<{
     experienceId: string
     coverflowIndex: number
     fromRect: SheetRect | null
+    hostId?: string
   } | null>(null)
+  const [reportHost, setReportHost] = useState<HostProfile | null>(null)
+  const [assisted, setAssisted] = useState(false)
+  /** Zona de quien llegó por el enlace de invitación de un enlace local. */
+  const [invitedZone, setInvitedZone] = useState<Zone | null>(null)
   const [bookingsOpen, setBookingsOpen] = useState(false)
   const [accountMode, setAccountMode] = useState<AccountCenterMode | null>(null)
   const [registrationRole, setRegistrationRole] = useState<AccountRole>("turista")
@@ -82,6 +100,11 @@ export default function App() {
   }
 
   const openHostOnboarding = () => {
+    const role = accountStore.activeAccount?.role
+    if (role === "enlace" || role === "administracion") {
+      setAccountMode("dashboard")
+      return
+    }
     if (!accountStore.activeAccount) {
       setRegistrationRole("prestador")
       setAccountMode("register")
@@ -89,6 +112,31 @@ export default function App() {
     }
     setHostModalOpen(true)
   }
+
+  // Enlaces que salen de la plataforma: invitación por WhatsApp y QR del cartel.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const zone = ZONES.find((item) => item === params.get("invitacion"))
+    const code = params.get("prestador")?.toUpperCase()
+    if (zone) {
+      setInvitedZone(zone)
+      openHostOnboarding()
+    } else if (code) {
+      const host = hosts.find((item) => getShortCode(item) === code)
+      const experience = experiences.find((item) => isOfferedBy(item, host?.id))
+      if (host && experience) {
+        setSheetState({ experienceId: experience.id, hostId: host.id, coverflowIndex: -1, fromRect: null })
+      }
+    }
+  }, [])
+
+  // Tras crear la cuenta desde una invitación, sigue directo el registro del servicio.
+  useEffect(() => {
+    const account = accountStore.activeAccount
+    if (!invitedZone || account?.role !== "prestador" || account.hostId) return
+    setAccountMode(null)
+    setHostModalOpen(true)
+  }, [invitedZone, accountStore.activeAccount])
 
   const signOut = () => {
     accountStore.signOut()
@@ -211,28 +259,35 @@ export default function App() {
 
   const hostsById = useMemo(() => new Map(hosts.map((h) => [h.id, h])), [hosts])
 
+  const publicExperiences = useMemo(() => {
+    const today = toLocalISODate()
+    return experiences.flatMap((item) => toPublicExperience(item, hostsById, today) ?? [])
+  }, [experiences, hostsById])
+  // El carrusel de portada muestra experiencias propias, no listas de precios.
+  const signatureExperiences = useMemo(() => publicExperiences.filter((item) => !item.offers), [publicExperiences])
+
   const zoneCounts = useMemo(() => {
     const counts: Record<string, number> = {}
-    for (const exp of experiences) counts[exp.zone] = (counts[exp.zone] ?? 0) + 1
+    for (const exp of publicExperiences) counts[exp.zone] = (counts[exp.zone] ?? 0) + 1
     return counts
-  }, [experiences])
+  }, [publicExperiences])
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {}
-    for (const exp of experiences) counts[exp.category] = (counts[exp.category] ?? 0) + 1
+    for (const exp of publicExperiences) counts[exp.category] = (counts[exp.category] ?? 0) + 1
     return counts
-  }, [experiences])
+  }, [publicExperiences])
 
   const filteredExperiences = useMemo(() => {
     const q = filters.query.trim().toLowerCase()
-    const matching = experiences.filter((exp) => {
+    const matching = publicExperiences.filter((exp) => {
       if (filters.zone !== "Todas" && exp.zone !== filters.zone) return false
       if (filters.category !== "Todas" && exp.category !== filters.category) return false
       if (filters.date && !exp.availableDates.includes(filters.date)) return false
       if (exp.maxGuests < filters.minGuests) return false
       if (exp.pricePerPerson > filters.maxPrice) return false
       if (filters.minRating > 0) {
-        const { avg } = getAverageRating(exp.reviews)
+        const { avg } = getExperienceRating(exp)
         if (avg < filters.minRating) return false
       }
       if (q) {
@@ -245,6 +300,7 @@ export default function App() {
           host?.name ?? "",
           host?.businessName ?? "",
           host?.role ?? "",
+          ...(exp.offers ?? []).map((offer) => hostsById.get(offer.hostId)?.name ?? ""),
         ]
           .join(" ")
           .toLowerCase()
@@ -256,8 +312,8 @@ export default function App() {
     return [...matching].sort((a, b) => {
       if (filters.sortBy === "menor-precio") return a.pricePerPerson - b.pricePerPerson
       if (filters.sortBy === "mejor-calificadas") {
-        const rA = getAverageRating(a.reviews)
-        const rB = getAverageRating(b.reviews)
+        const rA = getExperienceRating(a)
+        const rB = getExperienceRating(b)
         if (rB.avg !== rA.avg) return rB.avg - rA.avg
         return rB.count - rA.count
       }
@@ -266,18 +322,18 @@ export default function App() {
       if (featDiff !== 0) return featDiff
       return b.createdAt.localeCompare(a.createdAt)
     })
-  }, [experiences, filters, hostsById])
+  }, [publicExperiences, filters, hostsById])
 
   const selectedExperience = useMemo(
-    () => experiences.find((e) => e.id === sheetState?.experienceId) ?? null,
-    [experiences, sheetState?.experienceId]
+    () => publicExperiences.find((e) => e.id === sheetState?.experienceId) ?? null,
+    [publicExperiences, sheetState?.experienceId]
   )
 
   const selectedHost = selectedExperience ? hostsById.get(selectedExperience.hostId) ?? null : null
 
   const accountBookings = useMemo(() => {
     const account = accountStore.activeAccount
-    if (!account) return []
+    if (!account || account.role === "enlace" || account.role === "administracion") return []
     if (account.role === "turista") {
       return bookings.filter((booking) => booking.travelerId === account.id || booking.travelerEmail === account.email)
     }
@@ -305,18 +361,51 @@ export default function App() {
 
   const handleSubmitReview = (
     experienceId: string,
-    data: { authorName: string; rating: number; comment: string },
+    data: { authorName: string; rating: number; comment: string; chargedAsPublished?: boolean },
     bookingId?: string
   ) => {
-    addReview(experienceId, data, bookingId)
-    if (!bookingId) return
     const booking = bookings.find((item) => item.id === bookingId)
+    addReview(experienceId, { ...data, hostId: booking?.hostId }, bookingId)
     if (!booking || booking.reviewed) return
+    if (data.chargedAsPublished === false && booking.hostId) {
+      trust.submitReport({
+        hostId: booking.hostId,
+        code: booking.code,
+        reporterId: booking.travelerId ?? booking.id,
+        comment: data.comment.trim() || "No le cobraron lo publicado.",
+      })
+    }
     accountStore.awardPoints(booking.travelerId, DEMO_REWARD_RULES.touristVerifiedReview, "Reseña verificada publicada")
     const hostId = booking.hostId ?? hosts.find((host) => host.name === booking.hostName)?.id
     const providerAccount = accountStore.accounts.find((account) => account.role === "prestador" && account.hostId === hostId)
     accountStore.awardPoints(providerAccount?.id, DEMO_REWARD_RULES.providerVerifiedReview, "Reseña verificada recibida")
   }
+
+  const platform: PlatformData = {
+    experiences,
+    hosts,
+    bookings,
+    trust,
+    updateHost,
+    updateExperience,
+    updateOffer,
+    createWalkIn,
+    onAssistedRegistration: () => {
+      setAccountMode(null)
+      setAssisted(true)
+      setHostModalOpen(true)
+    },
+  }
+
+  const account = accountStore.activeAccount
+  const reportBookings = bookings.filter((item) => item.hostId === reportHost?.id && item.travelerId === account?.id && account)
+  const isReportCode = (code: string) =>
+    bookings.some(
+      (item) =>
+        item.code === code &&
+        item.hostId === reportHost?.id &&
+        (item.travelerId ? item.travelerId === account?.id : item.walkIn)
+    ) && !trust.reports.some((report) => report.code === code)
 
   return (
     <div ref={rootRef} className="hj-root">
@@ -351,14 +440,14 @@ export default function App() {
 
         {/* Curved 3D Spring Coverflow */}
         <CoverflowSection
-          experiences={experiences}
+          experiences={signatureExperiences}
           hostsById={hostsById}
           reduced={reduced}
           hiddenIndex={sheetState ? sheetState.coverflowIndex : -1}
           paused={Boolean(sheetState)}
           cardElsRef={cardElsRef}
           onOpen={(index, el) => {
-            const exp = experiences[index]
+            const exp = signatureExperiences[index]
             if (!exp) return
             setSheetState({
               experienceId: exp.id,
@@ -380,15 +469,20 @@ export default function App() {
             <div className="ctg-panel-enter mb-10 flex flex-col justify-between gap-4 rounded-[24px] border border-border bg-arena-soft px-5 py-4 sm:flex-row sm:items-center sm:px-6">
               <div className="min-w-0">
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-verde">
-                  Sesión activa · {accountStore.activeAccount.role === "turista" ? "Turista" : "Prestador local"}
+                  Sesión activa ·{" "}
+                  {{ turista: "Turista", prestador: "Prestador local", enlace: "Enlace local", administracion: "Administración" }[
+                    accountStore.activeAccount.role
+                  ]}
                 </p>
                 <p className="mt-0.5 truncate font-display text-lg font-extrabold text-tinta">
                   Hola, {accountStore.activeAccount.fullName.split(" ")[0]} —{" "}
+                  {(accountStore.activeAccount.role === "turista" || accountStore.activeAccount.role === "prestador") && (
                   <span className="font-sans text-sm font-medium text-tinta-muted tabular-nums">
                     {accountBookings.length} {accountBookings.length === 1 ? "reserva" : "reservas"} ·{" "}
                     {favorites.length} {favorites.length === 1 ? "guardada" : "guardadas"} ·{" "}
                     {accountStore.activeAccount.points.toLocaleString("es-CO")} pts
                   </span>
+                  )}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -420,7 +514,7 @@ export default function App() {
               Encuentra tu próxima <span className="hj-serif text-rojo">experiencia local</span>
             </h2>
             <p className="mx-auto mt-2 max-w-2xl text-sm text-tinta-muted sm:text-base tabular-nums">
-              Filtra por barrio, categoría, fecha o presupuesto. Mostrando {filteredExperiences.length} de {experiences.length} experiencias verificadas.
+              Filtra por barrio, categoría, fecha o presupuesto. Mostrando {filteredExperiences.length} de {publicExperiences.length} experiencias verificadas.
             </p>
           </div>
 
@@ -430,14 +524,16 @@ export default function App() {
             onResetFilters={handleResetFilters}
             zoneCounts={zoneCounts}
             categoryCounts={categoryCounts}
-            totalCount={experiences.length}
+            totalCount={publicExperiences.length}
             filteredCount={filteredExperiences.length}
           />
 
           {filteredExperiences.length === 0 ? (
             <div className="rounded-[26px] border border-dashed border-border bg-arena-soft p-10 text-center">
               <p className="font-display text-xl font-bold text-tinta">
-                No encontramos experiencias con esos filtros
+                {filters.zone !== "Todas" && !zoneCounts[filters.zone]
+                  ? "Aún no hay prestadores presentados en esta zona"
+                  : "No encontramos experiencias con esos filtros"}
               </p>
               <p className="mx-auto mt-2 max-w-md text-sm text-tinta-muted">
                 Prueba ampliar el tope de precio, cambiar la fecha o explorar todos los barrios de Cartagena.
@@ -471,7 +567,7 @@ export default function App() {
         {/* Scroll-inked About + 3-card Bento + Rolling Stats */}
         <TrustSection
           aboutRef={aboutRef}
-          totalExperiences={experiences.length}
+          totalExperiences={publicExperiences.length}
           totalHosts={hosts.length}
           onOpenHostOnboarding={openHostOnboarding}
         />
@@ -484,6 +580,9 @@ export default function App() {
         <ExperienceDetailModal
           experience={selectedExperience}
           host={selectedHost}
+          hostsById={hostsById}
+          initialHostId={sheetState.hostId}
+          onReport={setReportHost}
           fromRect={sheetState.fromRect}
           reduced={reduced}
           getRect={() =>
@@ -507,6 +606,10 @@ export default function App() {
         experiences={experiences}
         onClose={() => setBookingsOpen(false)}
         onCompleteBooking={handleCompleteBooking}
+        onClaimCode={(code) =>
+          account?.role === "turista" &&
+          Boolean(claimCode(code, { id: account.id, name: account.fullName, email: account.email }))
+        }
         onOpenReview={(exp, bk) => {
           setBookingsOpen(false)
           setReviewTarget({ experience: exp, booking: bk })
@@ -515,21 +618,56 @@ export default function App() {
 
       <ReviewModal
         experience={reviewTarget?.experience ?? null}
-        bookingId={reviewTarget?.booking?.id}
+        booking={reviewTarget?.booking}
         defaultAuthorName={accountStore.activeAccount?.fullName ?? reviewTarget?.booking?.travelerName ?? ""}
         authorNameLocked={Boolean(reviewTarget?.booking)}
         onClose={() => setReviewTarget(null)}
         onSubmitReview={handleSubmitReview}
       />
 
+      {reportHost && (
+        <ReportModal
+          host={reportHost}
+          defaultCode={reportBookings.find((item) => isReportCode(item.code))?.code ?? ""}
+          isValidCode={isReportCode}
+          onClose={() => setReportHost(null)}
+          onSubmit={(report) => {
+            trust.submitReport({ ...report, hostId: reportHost.id, reporterId: account?.id ?? "sin-cuenta" })
+            setReportHost(null)
+            setStatusToast("Reporte enviado. La administración lo revisará.")
+          }}
+        />
+      )}
+
       <HostOnboardingModal
         open={hostModalOpen}
+        currentHost={assisted ? null : hosts.find((item) => item.id === account?.hostId) ?? null}
+        assisted={assisted}
+        presentedBy={
+          assisted && account?.zone ? liaisonName(account.zone) : invitedZone ? liaisonName(invitedZone) : undefined
+        }
+        initialZone={(assisted ? account?.zone : invitedZone) ?? undefined}
+        experiences={publicExperiences}
+        onJoinService={(payload) => {
+          const result = joinService(payload)
+          if (result && !assisted && !payload.existingHostId) {
+            accountStore.createProviderAccount(result.host.id, result.host.name, payload.accountEmail)
+          }
+          if (result) handleResetFilters()
+          return result
+        }}
         providerName={accountStore.activeAccount?.fullName ?? ""}
         providerEmail={accountStore.activeAccount?.email ?? ""}
-        onClose={() => setHostModalOpen(false)}
+        onClose={() => {
+          setHostModalOpen(false)
+          setAssisted(false)
+          setInvitedZone(null)
+        }}
         onPublish={(payload) => {
           const result = addExperienceWithHost(payload)
-          accountStore.createProviderAccount(result.host.id, result.host.name, payload.accountEmail)
+          if (!assisted && !payload.existingHostId) {
+            accountStore.createProviderAccount(result.host.id, result.host.name, payload.accountEmail)
+          }
           handleResetFilters()
           return result
         }}
@@ -548,9 +686,7 @@ export default function App() {
         registrationRole={registrationRole}
         accounts={accountStore.accounts}
         activeAccount={accountStore.activeAccount}
-        bookings={bookings}
-        experiences={experiences}
-        hosts={hosts}
+        platform={platform}
         favorites={favorites}
         onSelectAccount={(id) => {
           const selected = accountStore.selectAccount(id)

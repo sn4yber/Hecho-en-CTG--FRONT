@@ -29,13 +29,15 @@ export function getAverageRating(reviews: Review[]): { avg: number; count: numbe
   }
 }
 
-export function generateBookingCode(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-  let suffix = ""
-  for (let i = 0; i < 4; i++) {
-    suffix += chars.charAt(Math.floor(Math.random() * chars.length))
-  }
-  return `CTG-${suffix}`
+/** Código corto para dictar en voz alta, p. ej. K7-48. */
+export function generateBookingCode(taken: string[]): string {
+  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+  const digit = () => Math.floor(Math.random() * 10)
+  let code = ""
+  do {
+    code = `${letters[Math.floor(Math.random() * letters.length)]}${digit()}-${digit()}${digit()}`
+  } while (taken.includes(code))
+  return code
 }
 
 export function getInitials(name: string): string {
@@ -45,3 +47,8 @@ export function getInitials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
+/** Fecha local YYYY-MM-DD; toISOString() adelanta un día en la noche de Colombia. */
+export function toLocalISODate(date = new Date()): string {
+  const pad = (value: number) => String(value).padStart(2, "0")
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}

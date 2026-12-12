@@ -1,4 +1,5 @@
 import { useRef, useState, type CSSProperties, type RefObject } from "react"
+import { ZONES } from "@/data/seedExperiences"
 import { Roll, useInView } from "@/utils/templateMotion"
 
 const ABOUT_TEXT =
@@ -40,8 +41,8 @@ export function TrustSection({
 
   const stats = [
     { value: `${totalExperiences}+`, label: "Experiencias con sello local" },
-    { value: "6 Zonas", label: "Barrios y Gran Malecón" },
-    { value: `${totalHosts}`, label: "Prestadores formalizados" },
+    { value: `${ZONES.length} Zonas`, label: "Barrios y Gran Malecón" },
+    { value: `${totalHosts}`, label: "Prestadores locales" },
     { value: "85%", label: "Ingreso directo al local" },
   ]
 

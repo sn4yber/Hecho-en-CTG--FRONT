@@ -1,3 +1,4 @@
+import { createServiceExperiences, SERVICE_HOSTS } from "@/data/seedServices"
 import type { Category, Experience, HostProfile, Zone } from "@/types/marketplace"
 
 export const ZONES: Zone[] = [
@@ -5,8 +6,13 @@ export const ZONES: Zone[] = [
   "Gran Malecón del Mar",
   "Crespo",
   "Marbella",
-  "Getsemaní y Centro",
+  "San Diego",
+  "Centro",
+  "Getsemaní",
+  "Bocagrande",
   "Tierra Bomba",
+  "Bocachica",
+  "Barú",
 ]
 
 export const CATEGORIES: Category[] = [
@@ -15,6 +21,8 @@ export const CATEGORIES: Category[] = [
   "Cultura y Música",
   "Mar y Náutica",
   "Arte y Oficios",
+  "Playa y Descanso",
+  "Alojamiento",
 ]
 
 export const UPCOMING_DATES: string[] = [
@@ -27,7 +35,7 @@ export const UPCOMING_DATES: string[] = [
   "2026-12-20",
 ]
 
-export const SEED_HOSTS: HostProfile[] = [
+const SIGNATURE_HOSTS: HostProfile[] = [
   {
     id: "host-martha",
     name: "Martha Valdelamar",
@@ -103,7 +111,7 @@ export const SEED_HOSTS: HostProfile[] = [
     name: "Elena Caraballo",
     businessName: "Oficios de Getsemaní",
     role: "Maestra artesana y tejedora",
-    zone: "Getsemaní y Centro",
+    zone: "Getsemaní",
     yearsActive: 9,
     memberSince: "2026",
     bio: "Artesana formalizada que trabaja palma de iraca y tintes naturales junto a mujeres cabeza de hogar del barrio.",
@@ -128,7 +136,7 @@ export const SEED_HOSTS: HostProfile[] = [
   },
 ]
 
-export const SEED_EXPERIENCES: Experience[] = [
+const SIGNATURE_EXPERIENCES: Experience[] = [
   {
     id: "exp-manglar-boquilla",
     title: "Canoa por los túneles del manglar y pesca con atarraya",
@@ -344,7 +352,7 @@ export const SEED_EXPERIENCES: Experience[] = [
     id: "exp-tejido-getsemani",
     title: "Tejido en palma de iraca y tintes naturales con artesanas",
     subtitle: "Crea tu propia pieza tejida a mano mientras conoces el oficio de mujeres creadoras.",
-    zone: "Getsemaní y Centro",
+    zone: "Getsemaní",
     category: "Arte y Oficios",
     hostId: "host-elena",
     pricePerPerson: 82000,
@@ -408,3 +416,5 @@ export const SEED_EXPERIENCES: Experience[] = [
   },
 ]
 
+export const SEED_HOSTS: HostProfile[] = [...SIGNATURE_HOSTS, ...SERVICE_HOSTS]
+export const SEED_EXPERIENCES: Experience[] = [...SIGNATURE_EXPERIENCES, ...createServiceExperiences(UPCOMING_DATES)]
