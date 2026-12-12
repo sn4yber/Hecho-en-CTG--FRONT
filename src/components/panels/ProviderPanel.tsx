@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useState, type FormEvent, type ReactNode } from "react"
 import { BookingPass } from "@/components/BookingPass"
 import { LocalSealIcon } from "@/components/Icons"
 import { QrCode } from "@/components/QrCode"
@@ -27,9 +27,11 @@ interface ProviderPanelProps {
   onCompleteBooking: (id: string) => void
   onOpenExperience: (experience: Experience) => void
   onPublish: () => void
+  /** Actividad de puntos de la cuenta. */
+  points: ReactNode
 }
 
-export function ProviderPanel({ host, platform, onCompleteBooking, onOpenExperience, onPublish }: ProviderPanelProps) {
+export function ProviderPanel({ host, platform, onCompleteBooking, onOpenExperience, onPublish, points }: ProviderPanelProps) {
   const { experiences, bookings, trust } = platform
   const today = toLocalISODate()
   const status = getProviderStatus(host, today)
@@ -39,16 +41,17 @@ export function ProviderPanel({ host, platform, onCompleteBooking, onOpenExperie
   const pendingReplies = reports.filter((item) => item.status !== "descartado" && !item.providerReply).length
 
   return (
-    <div className="mt-5">
-      {status !== "Activo" && (
-        <p role="status" className="ctg-error mb-4">
-          {status === "Pausado"
-            ? "Tu perfil está pausado y no aparece en el catálogo. Puedes responder y apelar en la pestaña Reportes."
-            : "Tu perfil está congelado. Confirma que sigues activo en la pestaña Mi fondo."}
-        </p>
-      )}
-      <Tabs
+    <Tabs
         label="Panel de prestador"
+        notice={
+          status !== "Activo" && (
+            <p role="status" className="ctg-error mb-5">
+              {status === "Pausado"
+                ? "Tu perfil está pausado y no aparece en el catálogo. Puedes responder y apelar en Reportes."
+                : "Tu perfil está congelado. Confirma que sigues activo en Mi fondo."}
+            </p>
+          )
+        }
         tabs={[
           {
             id: "reservas",
@@ -74,9 +77,9 @@ export function ProviderPanel({ host, platform, onCompleteBooking, onOpenExperie
           { id: "sello", label: "Mi sello", content: <Seal host={host} /> },
           { id: "fondo", label: "Mi fondo", content: <Fund host={host} bookings={own} platform={platform} /> },
           { id: "reportes", label: "Reportes", badge: pendingReplies, content: <Reports host={host} platform={platform} /> },
+          { id: "puntos", label: "Puntos", content: points },
         ]}
       />
-    </div>
   )
 }
 

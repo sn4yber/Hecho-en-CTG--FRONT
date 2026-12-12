@@ -12,6 +12,7 @@ import { HostOnboardingModal } from "@/components/HostOnboardingModal"
 import type { PlatformData } from "@/components/panels/types"
 import { ReportModal } from "@/components/ReportModal"
 import { ReviewModal } from "@/components/ReviewModal"
+import { AccountSpace } from "@/components/AccountSpace"
 import { TrustSection } from "@/components/TrustSection"
 import { useMarketplaceStore } from "@/hooks/useMarketplaceStore"
 import { useAccountStore } from "@/hooks/useAccountStore"
@@ -79,20 +80,15 @@ export default function App() {
   /** Zona de quien llegó por el enlace de invitación de un enlace local. */
   const [invitedZone, setInvitedZone] = useState<Zone | null>(null)
   const [bookingsOpen, setBookingsOpen] = useState(false)
-  const [accountMode, setAccountMode] = useState<AccountCenterMode | null>(null)
+  const [accountMode, setAccountMode] = useState<AccountCenterMode | null>(() =>
+    window.location.hash === "#mi-espacio" ? "dashboard" : null
+  )
   const [registrationRole, setRegistrationRole] = useState<AccountRole>("turista")
   const [hostModalOpen, setHostModalOpen] = useState(false)
   const [reviewTarget, setReviewTarget] = useState<{
     experience: Experience
     booking?: Booking
   } | null>(null)
-  const [statusToast, setStatusToast] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!statusToast) return
-    const timer = window.setTimeout(() => setStatusToast(null), 4000)
-    return () => window.clearTimeout(timer)
-  }, [statusToast])
 
   const openRegister = () => {
     setRegistrationRole("turista")
@@ -407,8 +403,61 @@ export default function App() {
         (item.travelerId ? item.travelerId === account?.id : item.walkIn)
     ) && !trust.reports.some((report) => report.code === code)
 
+  const spaceAccount = accountMode === "dashboard" ? accountStore.activeAccount : null
+  const spaceOpen = Boolean(spaceAccount)
+
+  // Mi espacio es una página: tiene su dirección, "atrás" la cierra y el sitio conserva su posición.
+  useEffect(() => {
+    if (!spaceOpen) return
+    const siteScroll = window.scrollY
+    window.history.pushState({ ctgSpace: true }, "", "#mi-espacio")
+    window.scrollTo({ top: 0, behavior: "instant" })
+    const onBack = () => setAccountMode(null)
+    window.addEventListener("popstate", onBack)
+    return () => {
+      window.removeEventListener("popstate", onBack)
+      if (window.location.hash === "#mi-espacio") {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search)
+      }
+      requestAnimationFrame(() => window.scrollTo({ top: siteScroll, behavior: "instant" }))
+    }
+  }, [spaceOpen])
+
   return (
     <div ref={rootRef} className="hj-root">
+      {spaceAccount && (
+        <AccountSpace
+          key={spaceAccount.id}
+          profile={spaceAccount}
+          platform={platform}
+          favorites={favorites}
+          onExit={() => setAccountMode(null)}
+          onSwitchRole={(role) => {
+            accountStore.switchRole(role)
+          }}
+          onSignOut={() => {
+            signOut()
+          }}
+          onOpenBookings={() => {
+            setAccountMode(null)
+            setBookingsOpen(true)
+          }}
+          onCompleteBooking={handleCompleteBooking}
+          onSelectExperience={(experience) => {
+            setAccountMode(null)
+            setSheetState({ experienceId: experience.id, coverflowIndex: -1, fromRect: null })
+          }}
+          onLeaveReview={(experience, booking) => {
+            setAccountMode(null)
+            setReviewTarget({ experience, booking })
+          }}
+          onOpenHostOnboarding={() => {
+            setAccountMode(null)
+            setHostModalOpen(true)
+          }}
+        />
+      )}
+      <div hidden={spaceOpen}>
       <Header
         active={activeNav}
         compact={compact}
@@ -576,6 +625,7 @@ export default function App() {
       </main>
 
       <Footer onOpenHostOnboarding={openHostOnboarding} />
+      </div>
 
       {/* Morphing TourSheet Detail + Booking Flow */}
       {sheetState && selectedExperience && selectedHost && (
@@ -635,8 +685,6 @@ export default function App() {
           onClose={() => setReportHost(null)}
           onSubmit={(report) => {
             trust.submitReport({ ...report, hostId: reportHost.id, reporterId: account?.id ?? "sin-cuenta" })
-            setReportHost(null)
-            setStatusToast("Reporte enviado. La administración lo revisará.")
           }}
         />
       )}
@@ -683,7 +731,7 @@ export default function App() {
       />
 
       <AccountCenterModal
-        open={accountMode !== null}
+        open={accountMode !== null && !spaceOpen}
         mode={accountMode ?? "login"}
         registrationRole={registrationRole}
         accounts={accountStore.accounts}
@@ -691,39 +739,29 @@ export default function App() {
         platform={platform}
         favorites={favorites}
         onSelectAccount={(id) => {
-          const selected = accountStore.selectAccount(id)
+          accountStore.selectAccount(id)
           setAccountMode("dashboard")
-          if (selected) setStatusToast(`Sesión iniciada como ${selected.role === "turista" ? selected.fullName.split(" ")[0] : selected.fullName}`)
         }}
         onLogin={(email) => {
           const account = accountStore.signInWithEmail(email)
-          if (account) {
-            setAccountMode("dashboard")
-            setStatusToast(`¡Bienvenido de vuelta, ${account.fullName.split(" ")[0]}!`)
-          }
+          if (account) setAccountMode("dashboard")
           return Boolean(account)
         }}
         onRegister={(role, name, email) => {
           const account = accountStore.registerAccount(role, name, email)
-          if (account) {
-            setAccountMode("dashboard")
-            setStatusToast(`Cuenta creada. ¡Hola, ${account.fullName.split(" ")[0]}!`)
-          }
+          if (account) setAccountMode("dashboard")
           return Boolean(account)
         }}
         onGoogleAuth={(role, name, email) => {
           const account = accountStore.signInWithGoogle(role, name, email)
           setAccountMode("dashboard")
-          if (account) setStatusToast(`Conectado con Google · Hola, ${account.fullName.split(" ")[0]}`)
         }}
         onSwitchRole={(role) => {
-          const updated = accountStore.switchRole(role)
-          if (updated) setStatusToast(`Cambiaste a modo ${role}`)
+          accountStore.switchRole(role)
         }}
         onModeChange={setAccountMode}
         onSignOut={() => {
           signOut()
-          setStatusToast("Sesión cerrada")
         }}
         onClose={() => setAccountMode(null)}
         onOpenBookings={() => {
@@ -744,17 +782,6 @@ export default function App() {
           setHostModalOpen(true)
         }}
       />
-
-      {statusToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="ctg-panel-enter fixed bottom-5 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-3 rounded-full border border-border bg-tinta px-5 py-3 text-xs font-bold text-white shadow-xl"
-        >
-          <span className="h-2 w-2 rounded-full bg-amarillo" aria-hidden="true" />
-          <span>{statusToast}</span>
-        </div>
-      )}
     </div>
   )
 }

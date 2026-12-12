@@ -16,6 +16,7 @@ export function ReportModal({ host, defaultCode, isValidCode, onClose, onSubmit 
   const [comment, setComment] = useState("")
   const [code, setCode] = useState(defaultCode)
   const [error, setError] = useState("")
+  const [sent, setSent] = useState(false)
 
   useEffect(() => dialogRef.current?.showModal(), [])
 
@@ -27,10 +28,20 @@ export function ReportModal({ host, defaultCode, isValidCode, onClose, onSubmit 
       return setError("Ese código no corresponde a una reserva tuya con este prestador. Corrígelo o deja el campo vacío.")
     }
     onSubmit({ comment: comment.trim(), code: typed || undefined })
+    setSent(true)
   }
 
   return (
     <dialog ref={dialogRef} className="ctg-dialog ctg-dialog--form" aria-labelledby="report-title" onClose={onClose}>
+      {sent ? (
+        <div role="status" className="rounded-[28px] border border-border bg-cal p-6 text-tinta">
+          <h2 id="report-title" className="font-display text-2xl font-bold">Reporte enviado</h2>
+          <p className="mt-2 text-sm text-tinta-muted">La administración lo revisará.</p>
+          <button type="button" autoFocus onClick={() => dialogRef.current?.close()} className="ctg-btn ctg-btn--quiet mt-5">
+            Cerrar
+          </button>
+        </div>
+      ) : (
       <form onSubmit={handleSubmit} className="space-y-4 rounded-[28px] border border-border bg-cal p-6 text-tinta">
         <div className="flex items-start justify-between gap-4">
           <h2 id="report-title" className="font-display text-2xl font-bold">Reportar a {host.name}</h2>
@@ -70,6 +81,7 @@ export function ReportModal({ host, defaultCode, isValidCode, onClose, onSubmit 
           <button type="submit" className="ctg-btn ctg-btn--primary">Enviar reporte</button>
         </div>
       </form>
+      )}
     </dialog>
   )
 }

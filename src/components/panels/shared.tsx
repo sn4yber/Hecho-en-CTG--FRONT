@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent, type ReactNode } from "react"
+import { createContext, useContext, useId, useState, type KeyboardEvent, type ReactNode } from "react"
 
 export interface TabSpec {
   id: string
@@ -8,45 +8,55 @@ export interface TabSpec {
   content: ReactNode
 }
 
-export function Tabs({ label, tabs }: { label: string; tabs: TabSpec[] }) {
+/** Lo que rodea a las pestañas: quién soy (arriba), salir (abajo) y avisos sobre el contenido. */
+export const DashChrome = createContext<{ identity: ReactNode; footer: ReactNode; notice?: ReactNode }>({
+  identity: null,
+  footer: null,
+})
+
+/** Navegación del espacio de cada rol: barra lateral en escritorio, fila de botones en móvil. */
+export function Tabs({ label, tabs, notice }: { label: string; tabs: TabSpec[]; notice?: ReactNode }) {
+  const chrome = useContext(DashChrome)
   const [activeId, setActiveId] = useState(tabs[0].id)
   const prefix = useId()
   const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0]
 
   const handleKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0
+    const step = /^Arrow(Right|Down)$/.test(event.key) ? 1 : /^Arrow(Left|Up)$/.test(event.key) ? -1 : 0
     if (!step) return
+    event.preventDefault()
     const next = tabs[(tabs.indexOf(active) + step + tabs.length) % tabs.length]
     setActiveId(next.id)
     document.getElementById(`${prefix}-${next.id}`)?.focus()
   }
 
   return (
-    <div>
-      <div className="ctg-tabs" role="tablist" aria-label={label} onKeyDown={handleKey}>
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            id={`${prefix}-${tab.id}`}
-            type="button"
-            role="tab"
-            aria-selected={tab === active}
-            aria-controls={`${prefix}-panel`}
-            tabIndex={tab === active ? 0 : -1}
-            onClick={() => setActiveId(tab.id)}
-            className="ctg-tab"
-          >
-            {tab.label}
-            {Boolean(tab.badge) && (
-              <span className="ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rojo px-1 text-[11px] font-bold text-white tabular-nums">
-                {tab.badge}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-      <div id={`${prefix}-panel`} role="tabpanel" aria-labelledby={`${prefix}-${active.id}`} tabIndex={0} className="pt-5" key={active.id}>
-        {active.content}
+    <div className="ctg-dash">
+      <aside className="ctg-dash-rail">
+        {chrome.identity}
+        <div className="ctg-dash-nav" role="tablist" aria-label={label} onKeyDown={handleKey}>
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              id={`${prefix}-${tab.id}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === active}
+              aria-controls={`${prefix}-panel`}
+              tabIndex={tab === active ? 0 : -1}
+              onClick={() => setActiveId(tab.id)}
+            >
+              {tab.label}
+              {Boolean(tab.badge) && <span>{tab.badge}</span>}
+            </button>
+          ))}
+        </div>
+        {chrome.footer}
+      </aside>
+      <div id={`${prefix}-panel`} role="tabpanel" aria-labelledby={`${prefix}-${active.id}`} tabIndex={0} className="ctg-dash-main">
+        {chrome.notice}
+        {notice}
+        <div key={active.id} className="ctg-panel-enter">{active.content}</div>
       </div>
     </div>
   )
@@ -54,12 +64,12 @@ export function Tabs({ label, tabs }: { label: string; tabs: TabSpec[] }) {
 
 export function Card({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-3xl border border-border bg-cal p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-display text-lg font-bold text-tinta">{title}</h3>
+    <section className="min-w-0">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
+        <h3 className="font-display text-xl font-extrabold tracking-tight text-tinta">{title}</h3>
         {action}
       </div>
-      <div className="mt-4">{children}</div>
+      <div className="mt-3">{children}</div>
     </section>
   )
 }

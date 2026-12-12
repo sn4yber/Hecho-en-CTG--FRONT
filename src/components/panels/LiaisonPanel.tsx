@@ -13,7 +13,6 @@ export function LiaisonPanel({ zone, platform }: { zone: Zone; platform: Platfor
   const notices = trust.reports.filter((item) => ids.has(item.hostId) && item.status === "abierto" && !item.liaisonContext)
 
   return (
-    <div className="mt-5">
       <Tabs
         label="Panel de enlace local"
         tabs={[
@@ -40,7 +39,6 @@ export function LiaisonPanel({ zone, platform }: { zone: Zone; platform: Platfor
           },
         ]}
       />
-    </div>
   )
 }
 

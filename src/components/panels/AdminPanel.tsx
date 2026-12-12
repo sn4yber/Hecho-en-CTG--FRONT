@@ -18,7 +18,6 @@ export function AdminPanel({ platform }: { platform: PlatformData }) {
   })
 
   return (
-    <div className="mt-5">
       <Tabs
         label="Panel de administración"
         tabs={[
@@ -167,6 +166,5 @@ export function AdminPanel({ platform }: { platform: PlatformData }) {
           },
         ]}
       />
-    </div>
   )
 }
