@@ -9,6 +9,7 @@ interface ExperienceCardProps {
   isFavorite: boolean
   onToggleFavorite: (id: string) => void
   onSelect: (experience: Experience) => void
+  imageLoading?: "eager" | "lazy"
 }
 
 export function ExperienceCard({
@@ -17,6 +18,7 @@ export function ExperienceCard({
   isFavorite,
   onToggleFavorite,
   onSelect,
+  imageLoading = "lazy",
 }: ExperienceCardProps) {
   const [imgError, setImgError] = useState(false)
   const { avg, count } = getAverageRating(experience.reviews)
@@ -29,7 +31,10 @@ export function ExperienceCard({
           <img
             src={experience.imageUrl}
             alt={experience.imageAlt}
-            loading="lazy"
+            loading={imageLoading}
+            decoding="async"
+            width={900}
+            height={600}
             onError={() => setImgError(true)}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
           />

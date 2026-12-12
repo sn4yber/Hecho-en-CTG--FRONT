@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { BookingsDrawer } from "@/components/BookingsDrawer"
 import { CoverflowSection, type SheetRect } from "@/components/CoverflowSection"
-import { ExperienceCard } from "@/components/ExperienceCard"
+import { ExperienceCarousel } from "@/components/ExperienceCarousel"
 import { ExperienceDetailModal } from "@/components/ExperienceDetailModal"
 import { FilterBar } from "@/components/FilterBar"
 import { Footer } from "@/components/Footer"
@@ -330,28 +330,20 @@ export default function App() {
               </button>
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredExperiences.map((exp) => {
-                const host = hostsById.get(exp.hostId)
-                if (!host) return null
-                return (
-                  <ExperienceCard
-                    key={exp.id}
-                    experience={exp}
-                    host={host}
-                    isFavorite={favorites.includes(exp.id)}
-                    onToggleFavorite={toggleFavorite}
-                    onSelect={(selected) =>
-                      setSheetState({
-                        experienceId: selected.id,
-                        coverflowIndex: -1,
-                        fromRect: null,
-                      })
-                    }
-                  />
-                )
-              })}
-            </div>
+            <ExperienceCarousel
+              experiences={filteredExperiences}
+              hostsById={hostsById}
+              favorites={favorites}
+              reduced={reduced}
+              onToggleFavorite={toggleFavorite}
+              onSelect={(selected) =>
+                setSheetState({
+                  experienceId: selected.id,
+                  coverflowIndex: -1,
+                  fromRect: null,
+                })
+              }
+            />
           )}
         </section>
 
