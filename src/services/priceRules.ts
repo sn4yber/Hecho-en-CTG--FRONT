@@ -4,7 +4,6 @@ import { formatCOP, getAverageRating } from "@/utils/format"
 /** Sección 4 del documento de fronting. Cambiar aquí, no en las vistas. */
 export const PRICE_RULES = {
   depositRate: 0.1,
-  depositCap: 15000,
   minOffersForRange: 3,
   reviewMultiplier: 1.4,
   reportsToPause: 2,
@@ -20,8 +19,7 @@ export const PRICE_RULES = {
   fundPerService: 1000,
 } as const
 
-export const getDeposit = (total: number) =>
-  Math.min(Math.round(total * PRICE_RULES.depositRate), PRICE_RULES.depositCap)
+export const getDeposit = (total: number) => Math.round(total * PRICE_RULES.depositRate)
 
 export const getOnSiteAmount = (total: number, deposit: number) =>
   PRICE_RULES.depositIsDeducted ? total - deposit : total
@@ -133,4 +131,21 @@ export function getActivity(host: HostProfile, today: string) {
   const deadline = new Date(`${host.lastActiveAt ?? today}T00:00:00`)
   deadline.setDate(deadline.getDate() + PRICE_RULES.activeDays)
   return { deadline, frozen: deadline.getTime() < new Date(`${today}T00:00:00`).getTime() }
+}
+
+export const getClientTotal = (price: number) => {
+  const fee = getDeposit(price)
+  return getOnSiteAmount(price, fee) + fee
+}
+
+/** Los tres valores que ve el cliente en una tarjeta. null si es un aporte voluntario (sin comisión). */
+export function getPriceParts(experience: Experience): { price: string; fee: string; total: string } | null {
+  if (experience.suggestedContribution) return null
+  const range = experience.offers ? evaluateOffers(experience.offers).range : null
+  const min = range?.min ?? experience.pricePerPerson
+  const max = range?.max ?? experience.pricePerPerson
+  const prefix = experience.offers && !range ? "Desde " : ""
+  const label = (value: (price: number) => number) =>
+    prefix + (value(min) === value(max) ? formatCOP(value(min)) : `${formatCOP(value(min))} a ${formatCOP(value(max))}`)
+  return { price: label((p) => p), fee: label(getDeposit), total: label(getClientTotal) }
 }

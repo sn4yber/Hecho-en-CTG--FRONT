@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { CATEGORIES, UPCOMING_DATES, ZONES } from "@/data/seedExperiences"
 import type { JoinServicePayload, NewHostAndExperiencePayload } from "@/hooks/useMarketplaceStore"
-import { evaluateOffers, getHostLevel, getPriceLabel, PRICE_RULES } from "@/services/priceRules"
+import { evaluateOffers, getDeposit, getHostLevel, getPriceLabel, PRICE_RULES } from "@/services/priceRules"
 import type { Category, Experience, HostProfile, Zone } from "@/types/marketplace"
 import { formatCOP } from "@/utils/format"
 import { CheckCircleIcon, CloseIcon, ShieldCheckIcon } from "@/components/Icons"
@@ -256,7 +256,6 @@ export function HostOnboardingModal({
     setStep(3)
   }
 
-  const hostNet = Math.round(pricePerPerson * 0.85)
 
   return (
     <div
@@ -674,7 +673,7 @@ export function HostOnboardingModal({
             {/* Live Fair Price Preview */}
             <div className="rounded-xl border border-verde/30 bg-verde-soft p-3.5 text-xs">
               <p className="font-bold text-verde">
-                Vista previa de precio justo: recibes {formatCOP(hostNet)} directos por persona (85%)
+                Precio justo: recibes el 100 % ({formatCOP(pricePerPerson)} por persona). El cliente ve aparte la comisión de {formatCOP(getDeposit(pricePerPerson))}
               </p>
               <p className="mt-0.5 text-tinta-muted">
                 El 9% cubre insumos locales y el 6% sostiene la plataforma y verificación.

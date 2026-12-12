@@ -131,7 +131,7 @@ export interface Booking {
   status: "confirmada" | "completada"
   reviewed: boolean
   createdAt: string
-  /** Valor pagado al reservar (10 % con tope). */
+  /** Valor pagado al reservar (10 % del precio). */
   deposit?: number
   /** Código que generó el prestador para alguien que llegó sin reserva. */
   walkIn?: boolean

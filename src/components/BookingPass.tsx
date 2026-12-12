@@ -20,6 +20,9 @@ export function BookingPass({ booking }: { booking: Booking }) {
           <li className="text-sm font-bold text-tinta tabular-nums">
             Pagas {formatCOP(getOnSiteAmount(booking.totalAmount, booking.deposit ?? 0))} en el lugar
           </li>
+          <li className="tabular-nums">
+            Comisión ya pagada: {formatCOP(booking.deposit ?? 0)} · Total: {formatCOP(getOnSiteAmount(booking.totalAmount, booking.deposit ?? 0) + (booking.deposit ?? 0))}
+          </li>
           <li>Muéstralo al prestador</li>
           <li>Sirve una sola vez, para calificar</li>
         </ul>

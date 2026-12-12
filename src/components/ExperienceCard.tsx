@@ -1,6 +1,6 @@
 import { useState } from "react"
 import type { Experience, HostProfile } from "@/types/marketplace"
-import { getPriceLabel } from "@/services/priceRules"
+import { getPriceLabel, getPriceParts } from "@/services/priceRules"
 import { getAverageRating } from "@/utils/format"
 import { ClockIcon, HeartIcon, MapPinIcon, StarIcon, UsersIcon, VerifiedBadgeIcon } from "@/components/Icons"
 
@@ -131,18 +131,23 @@ export function ExperienceCard({
         </div>}
 
         {/* 5. Transparent Price per Person + Duration / Capacity */}
-        <div className="mt-auto flex items-end justify-between gap-2 border-t border-border/80 pt-3.5 mt-4">
+        <div className="mt-auto flex flex-col gap-2 border-t border-border/80 pt-3.5 mt-4">
           <div>
             <p className="font-display text-lg font-extrabold text-tinta tabular-nums leading-none">
-              {getPriceLabel(experience)}
+              {getPriceParts(experience)?.total ?? getPriceLabel(experience)}
             </p>
             <p className="mt-0.5 text-[11px] text-tinta-muted">
               {experience.suggestedContribution
                 ? "aporte sugerido"
                 : experience.offers
-                ? `rango en ${experience.zone} · precio total`
-                : "por persona · precio final"}
+                ? `total que pagas · rango en ${experience.zone}`
+                : "total que pagas por persona"}
             </p>
+            {getPriceParts(experience) && (
+              <p className="mt-1 text-[11px] font-semibold text-tinta tabular-nums">
+                Precio {getPriceParts(experience)?.price} + comisión {getPriceParts(experience)?.fee}
+              </p>
+            )}
           </div>
           {!experience.offers && <div className="flex items-center gap-2.5 text-[11px] font-medium text-tinta-muted tabular-nums">
             <span className="inline-flex items-center gap-1">
