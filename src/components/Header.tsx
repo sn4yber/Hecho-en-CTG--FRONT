@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { PlusIcon, TicketIcon } from "@/components/Icons"
-import brandLogo from "../../logo.png"
 
 interface HeaderProps {
   active: string
@@ -62,7 +61,13 @@ export function Header({
             onGo("home")
           }}
         >
-          <img src={brandLogo} alt="YosoyCTG" />
+          <img
+            src="/logo-yosoyctg.webp"
+            alt="YosoyCTG"
+            width={1000}
+            height={184}
+            decoding="async"
+          />
         </a>
 
         <div className="hj-links" onMouseLeave={() => setHover("")}>
