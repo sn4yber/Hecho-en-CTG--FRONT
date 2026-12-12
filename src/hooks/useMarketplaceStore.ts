@@ -35,6 +35,15 @@ export interface JoinServicePayload {
   includes: string
 }
 
+/** Lo guardado antes de que existiera la foto de un servicio la recibe ahora. */
+function withSeedPhoto(item: Experience): Experience {
+  if (item.imageUrl) return item
+  const seed = SEED_EXPERIENCES.find((other) => other.id === item.id)
+  return seed
+    ? { ...item, imageUrl: seed.imageUrl, imageAlt: seed.imageAlt, imageCredit: seed.imageCredit }
+    : item
+}
+
 export interface NewHostAndExperiencePayload {
   accountEmail: string
   /** Si quien publica ya tiene perfil, la experiencia se suma a ese perfil. */
@@ -85,7 +94,7 @@ function createHost(profile: NewHost): HostProfile {
 
 export function useMarketplaceStore() {
   const [experiences, setExperiences] = usePersistentState<Experience[]>(STORAGE_KEYS.experiences, () =>
-    readWithSeeds(STORAGE_KEYS.experiences, SEED_EXPERIENCES).map(withCurrentZone)
+    readWithSeeds(STORAGE_KEYS.experiences, SEED_EXPERIENCES).map(withCurrentZone).map(withSeedPhoto)
   )
   const [hosts, setHosts] = usePersistentState<HostProfile[]>(STORAGE_KEYS.hosts, () =>
     readWithSeeds(STORAGE_KEYS.hosts, SEED_HOSTS).map(withCurrentZone)

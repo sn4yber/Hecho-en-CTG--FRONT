@@ -221,7 +221,9 @@ export function AccountCenterModal({
               </p>
               <h1 id="account-center-title" className="truncate font-display text-lg font-extrabold text-tinta sm:text-xl">
                 {profile
-                  ? `Hola, ${profile.fullName.split(" ")[0]}`
+                  ? profile.role === "enlace" || profile.role === "administracion"
+                    ? ROLE_LABELS[profile.role].badge
+                    : `Hola, ${profile.role === "prestador" ? profile.fullName : profile.fullName.split(" ")[0]}`
                   : "Tu cuenta yosoyctg"}
               </h1>
             </div>

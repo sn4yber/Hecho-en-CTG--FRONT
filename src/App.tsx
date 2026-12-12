@@ -569,6 +569,8 @@ export default function App() {
           aboutRef={aboutRef}
           totalExperiences={publicExperiences.length}
           totalHosts={hosts.length}
+          totalZones={Object.keys(zoneCounts).length}
+          onExplore={() => goSection("catalogo")}
           onOpenHostOnboarding={openHostOnboarding}
         />
       </main>
@@ -691,7 +693,7 @@ export default function App() {
         onSelectAccount={(id) => {
           const selected = accountStore.selectAccount(id)
           setAccountMode("dashboard")
-          if (selected) setStatusToast(`Sesión iniciada como ${selected.fullName.split(" ")[0]}`)
+          if (selected) setStatusToast(`Sesión iniciada como ${selected.role === "turista" ? selected.fullName.split(" ")[0] : selected.fullName}`)
         }}
         onLogin={(email) => {
           const account = accountStore.signInWithEmail(email)

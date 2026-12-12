@@ -939,7 +939,7 @@
 
 .hj-statc {
   background: var(--card);
-  padding: 26px 26px 40px;
+  padding: 26px 26px 24px;
   display: flex;
   flex-direction: column;
 }
@@ -969,36 +969,11 @@
   max-width: 82%;
 }
 
-.hj-bars {
-  margin-top: auto;
-  display: grid;
-  gap: 18px;
-}
-
-.hj-bar {
-  display: grid;
-  grid-template-columns: 122px 1fr 38px;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.hj-bar > span:last-child {
-  text-align: right;
-  color: var(--mute);
-  font-variant-numeric: tabular-nums;
-}
-
-.hj-dots { display: flex; gap: 5px; }
-.hj-dots i {
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  background: var(--verde);
-  transform: scale(0);
-  transition: transform .5s cubic-bezier(.3,1.6,.5,1);
-}
-.hj-dots[data-on] i { transform: scale(1); }
+.hj-ejemplos { width: 100%; margin-top: auto; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.hj-ejemplos th, .hj-ejemplos td { padding: 9px 0; border-top: 1px solid rgba(42, 27, 20, .14); text-align: right; white-space: nowrap; }
+.hj-ejemplos th:first-child { text-align: left; white-space: normal; }
+.hj-ejemplos td + td { padding-left: 10px; color: var(--verde); font-weight: 700; }
+.hj-ejemplos thead th { border-top: 0; padding-top: 0; font-size: 11px; font-weight: 500; color: var(--mute); }
 
 /* Stats + Footer */
 .hj-stats {
@@ -1239,7 +1214,6 @@
   .hj-about p { justify-self: start; }
   .hj-bento { grid-template-columns: 1fr; padding: 48px 16px 0; gap: 14px; }
   .hj-tile { height: 350px; }
-  .hj-bar { grid-template-columns: 96px 1fr 34px; }
   .hj-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 12px; padding: 60px 16px; }
   .hj-foot { padding: 44px 20px 32px; }
   .hj-foot small { text-align: left; }

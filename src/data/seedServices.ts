@@ -1,4 +1,4 @@
-import type { Category, Experience, HostProfile, ProviderLevel, Zone } from "@/types/marketplace"
+import type { Category, Experience, HostProfile, ImageCredit, ProviderLevel, Zone } from "@/types/marketplace"
 
 /**
  * Sección 3 del documento de fronting (12/12/2026): 32 prestadores en 11 servicios.
@@ -12,9 +12,9 @@ interface ServiceSeed {
   zone: Zone
   category: Category
   includes: string
-  /** Vacío cuando aún no hay una foto propia del servicio. */
   imageUrl: string
   imageAlt: string
+  imageCredit?: ImageCredit
   rows: Row[]
   suggestedContribution?: { min: number; max: number }
 }
@@ -44,8 +44,9 @@ const SERVICES: ServiceSeed[] = [
     zone: "La Boquilla",
     category: "Playa y Descanso",
     includes: "Parasol, 2 sillas y mesa",
-    imageUrl: "",
-    imageAlt: "",
+    imageUrl: "/experiences/carpas.webp",
+    imageAlt: "Carpas y parasoles en una playa de Cartagena",
+    imageCredit: { author: "Joe Ross from Lansing, Michigan", license: "CC BY-SA 2.0", url: "https://commons.wikimedia.org/wiki/File:Playa_Bocagrande_-_Cartagena,_Colombia_-_January_2016.jpg" },
     rows: [
       ["Carpas A", "Capacitado", 45000, 4.4],
       ["Carpas B", "Confiable", 50000, 4.7],
@@ -72,8 +73,9 @@ const SERVICES: ServiceSeed[] = [
     zone: "Barú",
     category: "Mar y Náutica",
     includes: "Lancha de ida y vuelta",
-    imageUrl: "",
-    imageAlt: "",
+    imageUrl: "/experiences/lancha.webp",
+    imageAlt: "Lancha frente a Playa Blanca, en Barú",
+    imageCredit: { author: "David Shankbone", license: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:021_Our_Playa_Blanca_boat.JPG" },
     rows: [
       ["Lancha A", "Capacitado", 70000, 4.3],
       ["Lancha B", "Confiable", 90000, 4.6],
@@ -86,8 +88,9 @@ const SERVICES: ServiceSeed[] = [
     zone: "Centro",
     category: "Cultura y Música",
     includes: "Paseo de 30 minutos",
-    imageUrl: "",
-    imageAlt: "",
+    imageUrl: "/experiences/coche.webp",
+    imageAlt: "Coche de paseo en el centro amurallado de noche",
+    imageCredit: { author: "Sergiodbotero", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Noches_ciudad_amurallada_2.JPG" },
     rows: [
       ["Coche A", "Capacitado", 80000, 4.4],
       ["Coche B", "Formalizado", 90000, 4.8],
@@ -114,8 +117,9 @@ const SERVICES: ServiceSeed[] = [
     zone: "Getsemaní",
     category: "Alojamiento",
     includes: "Una noche de alojamiento",
-    imageUrl: "",
-    imageAlt: "",
+    imageUrl: "/experiences/alojamiento.webp",
+    imageAlt: "Casas coloniales en una calle de Getsemaní",
+    imageCredit: { author: "Joe Ross from Lansing, Michigan", license: "CC BY-SA 2.0", url: "https://commons.wikimedia.org/wiki/File:Getsemani_Street_Scene,_Cartagena,_Colombia_(24585540985).jpg" },
     rows: [
       ["Apartamento A", "Formalizado", 200000, 4.6],
       ["Apartamento B", "Formalizado", 300000, 4.9],
@@ -128,8 +132,9 @@ const SERVICES: ServiceSeed[] = [
     zone: "Tierra Bomba",
     category: "Playa y Descanso",
     includes: "Scooter por 30 minutos",
-    imageUrl: "",
-    imageAlt: "",
+    imageUrl: "/experiences/scooter.webp",
+    imageAlt: "Persona en moto por una playa",
+    imageCredit: { author: "Artem Beliaikin from Moscow, Russia", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Young_woman_driving_a_scooter_at_the_beach_with_black_sand._Bali_island._(45564641431).jpg" },
     rows: [
       ["Scooter A", "Reconocido", 15000, 4.2],
       ["Scooter B", "Capacitado", 20000, 4.5],
@@ -142,8 +147,9 @@ const SERVICES: ServiceSeed[] = [
     zone: "Crespo",
     category: "Arte y Oficios",
     includes: "Trenzado de un peinado medio",
-    imageUrl: "",
-    imageAlt: "",
+    imageUrl: "/experiences/trenzado.webp",
+    imageAlt: "Manos trenzando cabello",
+    imageCredit: { author: "Meritkosy", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Hair_braiding.jpg" },
     rows: [
       ["Trenzas A", "Reconocido", 30000, 4.3],
       ["Trenzas B", "Capacitado", 50000, 4.6],
@@ -170,8 +176,9 @@ const SERVICES: ServiceSeed[] = [
     zone: "San Diego",
     category: "Cultura y Música",
     includes: "Relato del barrio",
-    imageUrl: "",
-    imageAlt: "",
+    imageUrl: "/experiences/voz-del-barrio.webp",
+    imageAlt: "Calle de barrio en Cartagena",
+    imageCredit: { author: "Joe Ross from Lansing, Michigan", license: "CC BY-SA 2.0", url: "https://commons.wikimedia.org/wiki/File:Getsemani_Street,_Cartagena,_Colombia_(24502732261).jpg" },
     rows: [["Voz del barrio A", "Reconocido", null, 4.7]],
     suggestedContribution: { min: 5000, max: 15000 },
   },
@@ -219,6 +226,7 @@ export function createServiceExperiences(availableDates: string[]): Experience[]
       meetingPoint: "",
       imageUrl: service.imageUrl,
       imageAlt: service.imageAlt,
+      imageCredit: service.imageCredit,
       includes: [service.includes],
       itinerary: [],
       availableDates,

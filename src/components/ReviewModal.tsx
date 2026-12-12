@@ -112,7 +112,7 @@ export function ReviewModal({
               {[true, false].map((value) => (
                 <label
                   key={String(value)}
-                  className="ctg-btn ctg-btn--quiet cursor-pointer has-checked:border-tinta has-checked:bg-tinta has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-rojo"
+                  className="ctg-btn ctg-btn--quiet cursor-pointer"
                 >
                   <input
                     type="radio"

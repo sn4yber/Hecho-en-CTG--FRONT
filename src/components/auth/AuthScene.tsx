@@ -333,7 +333,7 @@ export function AuthScene({
             {isRegister ? (
               <p className="ctg-auth-demo">Prototipo: tu perfil se guarda solo en este navegador.</p>
             ) : (
-              <p className="ctg-auth-demo">
+              <p className="ctg-auth-demo leading-9">
                 Probar como{" "}
                 {DEMO_LOGINS.map(([id, label], index) =>
                   accounts.some((account) => account.id === id) ? (

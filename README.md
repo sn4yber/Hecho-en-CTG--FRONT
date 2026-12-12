@@ -16,9 +16,26 @@
 - Buscar y filtrar por zona, categoría, fecha, número de viajeros, precio y calificación.
 - Ver información de cada experiencia, guardar favoritos y simular una reserva.
 - Consultar reservas y añadir reseñas desde la interfaz.
-- Registrar un anfitrión y publicar una experiencia de demostración.
+- Registrar un anfitrión y publicar una experiencia o sumarse a un servicio de su zona.
+- Comparar prestadores de un mismo servicio con el rango de precio de la zona; reservar con anticipo simulado y recibir un código con QR.
+- Reportar a un prestador, calificar con código y revisar reportes, pausas y apelaciones.
+- Paneles de prestador, enlace local y administración.
 - Conocer el modelo local **Formal, Visible y Justo**, incluido el desglose ilustrativo del precio.
 - Usar la navegación adaptable a pantallas pequeñas y respetuosa con la preferencia de movimiento reducido.
+
+## Servicios, códigos y confianza
+
+Los datos de la sección 3 del documento de fronting (32 prestadores, 11 servicios) están en `src/data/seedServices.ts`, y las reglas de cálculo en `src/services/priceRules.ts`:
+
+- Reserva: 10 % del precio, con tope de $15.000.
+- Rango: mínimo y máximo de al menos tres precios válidos de la zona.
+- En revisión: precio mayor a 1,4 veces la mediana; sale del rango hasta que administración lo acepte.
+- Pausa: dos reportes con código de personas distintas, confirmados por administración.
+- Actividad: cada 90 días el prestador confirma que sigue activo.
+
+Enlaces de entrada: `?invitacion=<zona>` (invitación de un enlace local) y `?prestador=<código>` (QR del cartel). Los accesos de prueba aparecen en la ventana de inicio de sesión.
+
+Pendiente de definir por el equipo: si el anticipo se descuenta del precio, cuánto suma cada servicio al fondo (provisional: $1.000), los cuatro pasos del fondo, el contenido de los módulos, cómo se sube de nivel y la segunda instancia de apelación. Los pagos son simulados y la identidad no se verifica.
 
 ## Tecnologías
 
@@ -81,6 +98,8 @@ El proyecto no define actualmente un comando de pruebas automatizadas.
 │   ├── App.tsx                  # Composición y estado principal
 │   ├── components/              # Navegación, catálogo, formularios y secciones
 │   ├── data/seedExperiences.ts  # Experiencias y anfitriones de demostración
+│   ├── data/seedServices.ts     # Servicios y prestadores por zona
+│   ├── services/priceRules.ts   # Anticipo, rango, revisión y pausas
 │   ├── hooks/                   # Estado del marketplace y persistencia local
 │   ├── styles/                  # Estilos de la plantilla
 │   ├── types/                   # Tipos del dominio

@@ -1,20 +1,26 @@
 import { useRef, useState, type CSSProperties, type RefObject } from "react"
-import { ZONES } from "@/data/seedExperiences"
+import { getDeposit, PRICE_RULES } from "@/services/priceRules"
+import { formatCOP } from "@/utils/format"
 import { Roll, useInView } from "@/utils/templateMotion"
 
 const ABOUT_TEXT =
-  "Cartagena es más que la ciudad amurallada — también es La Boquilla, Crespo, Marbella y el Gran Malecón del Mar. Cada capa del Sello Local convierte el oficio del barrio en confianza formal, visible y a precio justo."
+  "Cartagena es más que la ciudad amurallada — también es La Boquilla, Crespo, Tierra Bomba y Barú. Elige tu zona, compara los precios del barrio y conoce el total antes de reservar."
 
-const BARS = [
-  { label: "Directo al local", value: 85, dots: 12 },
-  { label: "Insumos barrio", value: 9, dots: 4 },
-  { label: "Verificación", value: 6, dots: 3 },
+// Precios de ejemplo de los datos del demo; la reserva la calculan las reglas de precio.
+const EJEMPLOS = [
+  { label: "Carpa en La Boquilla", price: 50000 },
+  { label: "Lancha a Barú", price: 90000 },
+  { label: "Recorrido en el Centro", price: 120000 },
 ]
+
+const DEPOSIT_PCT = `${Math.round(PRICE_RULES.depositRate * 100)}%`
 
 interface TrustSectionProps {
   aboutRef: RefObject<HTMLParagraphElement>
   totalExperiences: number
   totalHosts: number
+  totalZones: number
+  onExplore: () => void
   onOpenHostOnboarding: () => void
 }
 
@@ -22,11 +28,11 @@ export function TrustSection({
   aboutRef,
   totalExperiences,
   totalHosts,
+  totalZones,
+  onExplore,
   onOpenHostOnboarding,
 }: TrustSectionProps) {
-  const bentoRef = useRef<HTMLDivElement | null>(null)
   const statsRef = useRef<HTMLDivElement | null>(null)
-  const bentoOn = useInView(bentoRef)
   const statsOn = useInView(statsRef)
 
   const [allIn, setAllIn] = useState(true)
@@ -40,10 +46,10 @@ export function TrustSection({
   }
 
   const stats = [
-    { value: `${totalExperiences}+`, label: "Experiencias con sello local" },
-    { value: `${ZONES.length} Zonas`, label: "Barrios y Gran Malecón" },
+    { value: `${totalExperiences}`, label: "Experiencias publicadas" },
+    { value: `${totalZones}`, label: "Zonas con prestadores" },
     { value: `${totalHosts}`, label: "Prestadores locales" },
-    { value: "85%", label: "Ingreso directo al local" },
+    { value: "4", label: "Niveles del Sello, hasta Formalizado" },
   ]
 
   return (
@@ -63,7 +69,7 @@ export function TrustSection({
       </section>
 
       {/* 3-Card Interactive Bento */}
-      <section className="hj-bento" ref={bentoRef} aria-label="Modelo de formalización y precio justo">
+      <section className="hj-bento" aria-label="Sello Local y reserva">
         {/* Card 1: Dark Card with Spring Toggle */}
         <div className="hj-tile hj-darkc" data-rv="">
           <div className="hj-darkc-top">
@@ -93,24 +99,24 @@ export function TrustSection({
 
           <div className="hj-darkc-copy">
             <p data-off={allIn ? undefined : ""} aria-hidden={!allIn}>
-              Sin regateos ni sorpresas al llegar: reservas con tarifa pública, punto de encuentro claro y <b>anfitriones formalizados del barrio.</b>
+              Mira el rango de precio de tu zona y reserva. Recibes un código con QR para <b>calificar o reportar si te cobran distinto.</b>
             </p>
             <p data-off={allIn ? "" : undefined} aria-hidden={allIn}>
-              Deja de ser invisible: obtén tu insignia Formal, Visible y Justo para recibir reservas y construir <b>reputación verificada.</b>
+              Un enlace local de tu barrio te invita. Publicas tu precio, haces tres módulos cortos y <b>recibes tu sello con QR.</b>
             </p>
           </div>
 
           <button
             type="button"
             className="hj-tailor"
-            onClick={onOpenHostOnboarding}
+            onClick={allIn ? onExplore : onOpenHostOnboarding}
           >
             <span className="hj-tailor-t">
-              <span style={{ transform: allIn ? "none" : "translateY(-100%)" }}>
-                Sumar mi emprendimiento
+              <span style={{ transform: allIn ? "none" : "translateY(-100%)" }} aria-hidden={!allIn}>
+                Ver experiencias
               </span>
-              <span style={{ transform: allIn ? "none" : "translateY(-100%)" }} aria-hidden="true">
-                Registrarme ahora
+              <span style={{ transform: allIn ? "none" : "translateY(-100%)" }} aria-hidden={allIn}>
+                Sumar mi emprendimiento
               </span>
             </span>
           </button>
@@ -119,11 +125,11 @@ export function TrustSection({
         {/* Card 2: Photo + Glassmorphic Expandable Pill */}
         <div className="hj-tile hj-photo" data-rv="" style={{ "--rd": "110ms" } as CSSProperties}>
           <img
-            src="/experiences/1544551763-46a013bb70d5.webp"
-            alt="Pescador y guía local navegando en La Boquilla"
+            src="/experiences/boquilla.jpg"
+            alt="Playa de La Boquilla con quioscos de palma y una lancha en la arena"
             loading="lazy"
-            width={720}
-            height={900}
+            width={900}
+            height={862}
           />
           <button
             type="button"
@@ -138,45 +144,48 @@ export function TrustSection({
             </span>
             <span className="hj-mfy-b">
               <div>
-                <span>Capa 1 · Rojo</span>Formal · RNT o asociación
+                <span>Capa 1 · Rojo</span>Formal · De Reconocido a Formalizado
               </div>
               <div>
-                <span>Capa 2 · Amarillo</span>Visible · Barrios y Malecón
+                <span>Capa 2 · Amarillo</span>Visible · Perfil, zona y QR
               </div>
               <div>
-                <span>Capa 3 · Verde</span>Justo · Tarifa y reseñas
+                <span>Capa 3 · Verde</span>Justo · Precio total y rango
               </div>
               <div>
-                <span>Resultado</span>Confianza verificable
+                <span>Resultado</span>Aquí me conoces
               </div>
             </span>
           </button>
         </div>
 
-        {/* Card 3: Rolling Counter + Dot-Bar Breakdown */}
+        {/* Card 3: Reserva: porcentaje, tope y ejemplos */}
         <div className="hj-tile hj-statc" data-rv="" style={{ "--rd": "220ms" } as CSSProperties}>
           <div className="hj-big">
-            <Roll value="85%" on={bentoOn} delay={250} />
+            {DEPOSIT_PCT}
           </div>
-          <h4>Precio justo desglosado</h4>
+          <h4>Reserva del {DEPOSIT_PCT}</h4>
           <p>
-            Cada reserva muestra exactamente cuánto llega al anfitrión comunitario antes de pagar.
+            Al reservar pagas el {DEPOSIT_PCT} del precio y el precio del prestador lo pagas en el lugar. La reserva nunca pasa de {formatCOP(PRICE_RULES.depositCap)}.
           </p>
-          <div className="hj-bars">
-            {BARS.map((b, r) => (
-              <div className="hj-bar" key={b.label}>
-                <span>{b.label}</span>
-                <span className="hj-dots" data-on={bentoOn ? "" : undefined} aria-hidden="true">
-                  {Array.from({ length: b.dots }, (_, k) => (
-                    <i key={k} style={{ transitionDelay: 400 + r * 150 + k * 45 + "ms" }} />
-                  ))}
-                </span>
-                <span>
-                  <Roll value={String(b.value) + "%"} on={bentoOn} delay={450 + r * 150} />
-                </span>
-              </div>
-            ))}
-          </div>
+          <table className="hj-ejemplos">
+            <thead>
+              <tr>
+                <th scope="col">Ejemplo</th>
+                <th scope="col">Precio</th>
+                <th scope="col">Reserva</th>
+              </tr>
+            </thead>
+            <tbody>
+              {EJEMPLOS.map((e) => (
+                <tr key={e.label}>
+                  <th scope="row">{e.label}</th>
+                  <td>{formatCOP(e.price)}</td>
+                  <td>{formatCOP(getDeposit(e.price))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 

@@ -79,6 +79,12 @@ export interface PriceBreakdown {
   platformPct: number
 }
 
+export interface ImageCredit {
+  author: string
+  license: string
+  url: string
+}
+
 export interface Experience {
   id: string
   title: string
@@ -93,6 +99,7 @@ export interface Experience {
   meetingPoint: string
   imageUrl: string
   imageAlt: string
+  imageCredit?: ImageCredit
   includes: string[]
   itinerary: string[]
   availableDates: string[] // YYYY-MM-DD

@@ -26,6 +26,7 @@
   border-radius: 999px;
   font-size: 14px;
   font-weight: 700;
+  white-space: nowrap;
   transition: background-color .15s, border-color .15s, color .15s, transform .16s cubic-bezier(.23, 1, .32, 1);
 }
 .ctg-btn:active:not(:disabled) { transform: scale(.97); }
@@ -33,6 +34,8 @@
 .ctg-btn--primary { background: var(--color-rojo); color: #fff; }
 .ctg-btn--verde { background: var(--color-verde); color: #fff; }
 .ctg-btn--quiet { border-color: var(--color-border); background: var(--color-cal); color: var(--color-tinta); }
+.ctg-btn--quiet:has(:checked) { border-color: var(--color-tinta); background: var(--color-tinta); color: #fff; }
+.ctg-btn--quiet:has(:focus-visible) { outline: 2px solid var(--color-rojo); outline-offset: 2px; }
 
 .ctg-icon-btn { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin: -8px -8px 0 0; border-radius: 999px; color: var(--color-tinta-muted); transition: background-color .15s, color .15s; }
 

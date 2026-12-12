@@ -278,7 +278,7 @@ export function HostOnboardingModal({
             </p>
             <h2 id="host-modal-title" className="mt-0.5 font-display text-xl font-extrabold text-tinta sm:text-2xl">
               {step === 1 && (assisted ? "Registro asistido" : "Paso 1: Regístrate y obtén el sello")}
-              {step === 2 && (currentHost ? "Publica otro servicio" : "Paso 2: Publica tu servicio")}
+              {step === 2 && (assisted ? "Servicio y precio" : currentHost ? "Publica otro servicio" : "Paso 2: Publica tu servicio")}
               {step === 3 && "¡Ya está publicado!"}
             </h2>
           </div>

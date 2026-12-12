@@ -573,6 +573,15 @@ export function ExperienceDetailModal({
           >
             Reportar a {host.name}
           </button>
+
+          {experience.imageCredit && (
+            <p className="mt-2 text-[11px] text-tinta-muted">
+              Foto ilustrativa:{" "}
+              <a href={experience.imageCredit.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                {experience.imageCredit.author}, {experience.imageCredit.license}, Wikimedia Commons
+              </a>
+            </p>
+          )}
         </div>
       </div>
     </>
