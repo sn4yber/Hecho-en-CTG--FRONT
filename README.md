@@ -2,7 +2,6 @@
   <img src="./logo.png" alt="Logo de yosoyctg" width="360" />
 </p>
 
-<h1 align="center">yosoyctg</h1>
 
 <p align="center">
   Turismo real en los barrios. Experiencias locales con identidad, confianza y precio justo en Cartagena de Indias.
