@@ -88,9 +88,8 @@ const SERVICES: ServiceSeed[] = [
     zone: "Centro",
     category: "Cultura y Música",
     includes: "Paseo de 30 minutos",
-    imageUrl: "/experiences/coche.webp",
-    imageAlt: "Coche de paseo en el centro amurallado de noche",
-    imageCredit: { author: "Sergiodbotero", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Noches_ciudad_amurallada_2.JPG" },
+    imageUrl: "/experiences/paseo-coche-centro.webp",
+    imageAlt: "Coche de caballos con conductor en una plaza del centro histórico de Cartagena al atardecer",
     rows: [
       ["Coche A", "Capacitado", 80000, 4.4],
       ["Coche B", "Formalizado", 90000, 4.8],
