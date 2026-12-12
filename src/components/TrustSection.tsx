@@ -118,7 +118,7 @@ export function TrustSection({
         {/* Card 2: Photo + Glassmorphic Expandable Pill */}
         <div className="hj-tile hj-photo" data-rv="" style={{ "--rd": "110ms" } as CSSProperties}>
           <img
-            src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80"
+            src="/experiences/1544551763-46a013bb70d5.webp"
             alt="Pescador y guía local navegando en La Boquilla"
             loading="lazy"
             width={720}

@@ -300,7 +300,8 @@ export function CoverflowSection({
                   src={exp.imageUrl}
                   alt={exp.imageAlt}
                   draggable={false}
-                  loading="lazy"
+                  loading={Math.abs(i - active) <= 2 ? "eager" : "lazy"}
+                  fetchPriority={i === active ? "high" : undefined}
                   decoding="async"
                   width={372}
                   height={488}
