@@ -47,7 +47,6 @@ export default function App() {
     createBooking,
     completeBooking,
     addReview,
-    resetDemoData,
   } = useMarketplaceStore()
 
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
@@ -365,13 +364,7 @@ export default function App() {
         />
       </main>
 
-      <Footer
-        onResetDemo={() => {
-          resetDemoData()
-          handleResetFilters()
-        }}
-        onOpenHostOnboarding={() => setHostModalOpen(true)}
-      />
+      <Footer onOpenHostOnboarding={() => setHostModalOpen(true)} />
 
       {/* Morphing TourSheet Detail + Booking Flow */}
       {sheetState && selectedExperience && selectedHost && (

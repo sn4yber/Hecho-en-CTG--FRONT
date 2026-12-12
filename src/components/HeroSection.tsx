@@ -27,10 +27,15 @@ export function HeroSection({
     <section className="hj-hero" data-spy="home" id="hj-home" style={{ height: "100svh" }}>
       <div className="hj-hero-bg" ref={heroBgRef}>
         <img
-          src="https://images.unsplash.com/photo-1583531352515-8884af319dc1?auto=format&fit=crop&w=1800&q=80"
+          src="https://images.unsplash.com/photo-1583531352515-8884af319dc1?auto=format&fit=crop&w=1800&q=75"
+          srcSet="https://images.unsplash.com/photo-1583531352515-8884af319dc1?auto=format&fit=crop&w=640&q=75 640w, https://images.unsplash.com/photo-1583531352515-8884af319dc1?auto=format&fit=crop&w=1000&q=75 1000w, https://images.unsplash.com/photo-1583531352515-8884af319dc1?auto=format&fit=crop&w=1400&q=75 1400w, https://images.unsplash.com/photo-1583531352515-8884af319dc1?auto=format&fit=crop&w=1800&q=75 1800w"
+          sizes="100vw"
           alt="Atardecer sobre la costa y murallas de Cartagena de Indias"
           width={1600}
           height={900}
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
         />
       </div>
       <div className="hj-hero-tint" />

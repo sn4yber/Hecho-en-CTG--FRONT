@@ -11,7 +11,7 @@ import {
 import type { Experience, HostProfile } from "@/types/marketplace"
 import { formatCOP, getAverageRating } from "@/utils/format"
 import { Arrow, cardPose, loopOffset, springStep } from "@/utils/templateMotion"
-import { ShieldCheckIcon, StarIcon } from "@/components/Icons"
+import { LocalSealIcon, StarIcon, VerifiedBadgeIcon } from "@/components/Icons"
 
 export type SheetRect = { left: number; top: number; width: number; height: number }
 
@@ -234,9 +234,15 @@ export function CoverflowSection({
 
   return (
     <section className="hj-tours" data-spy="tours" id="hj-tours">
-      <span className="hj-pill" data-rv="">
-        Sello Local Verificado
-      </span>
+      <div
+        className="relative mx-auto mb-5 h-24 w-24"
+        data-rv=""
+        role="img"
+        aria-label="Sello Local verificado en Cartagena"
+      >
+        <LocalSealIcon className="h-full w-full" />
+        <VerifiedBadgeIcon className="absolute -bottom-1 -right-1 h-7 w-7 text-verde drop-shadow-sm" />
+      </div>
       <h2 className="hj-h2" data-rv="" style={{ "--rd": "90ms" } as CSSProperties}>
         Experiencias <span className="hj-serif">con identidad</span>
         <br />
@@ -313,9 +319,8 @@ export function CoverflowSection({
                 <div className="hj-card-shade" />
 
                 <div className="hj-card-top">
-                  <span className="hj-sello-tag">
-                    <ShieldCheckIcon className="h-3.5 w-3.5 text-verde" />
-                    Sello Local
+                  <span className="hj-verified-mark" role="img" aria-label="Experiencia verificada con Sello Local">
+                    <VerifiedBadgeIcon className="h-7 w-7 text-verde drop-shadow-sm" />
                   </span>
                   {count > 0 ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-tinta/75 px-2.5 py-1 text-[11px] font-bold text-cal backdrop-blur-xs tabular-nums">

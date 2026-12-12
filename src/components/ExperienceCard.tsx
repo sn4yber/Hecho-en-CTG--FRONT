@@ -1,7 +1,7 @@
 import { useState } from "react"
 import type { Experience, HostProfile } from "@/types/marketplace"
 import { formatCOP, getAverageRating } from "@/utils/format"
-import { ClockIcon, HeartIcon, MapPinIcon, ShieldCheckIcon, StarIcon, UsersIcon } from "@/components/Icons"
+import { ClockIcon, HeartIcon, MapPinIcon, StarIcon, UsersIcon, VerifiedBadgeIcon } from "@/components/Icons"
 
 interface ExperienceCardProps {
   experience: Experience
@@ -45,11 +45,14 @@ export function ExperienceCard({
           </div>
         )}
 
-        {/* Discrete Sello Local Badge */}
-        <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-cal/95 px-2.5 py-1 text-[11px] font-semibold text-tinta shadow-xs backdrop-blur-xs">
-          <ShieldCheckIcon className="h-3.5 w-3.5 text-verde" />
-          <span>Sello Local</span>
-        </div>
+        {/* El check identifica el Sello Local sin repetir texto en cada tarjeta. */}
+        <span
+          className="pointer-events-none absolute left-3 top-3"
+          role="img"
+          aria-label="Prestador verificado con Sello Local"
+        >
+          <VerifiedBadgeIcon className="h-7 w-7 text-verde drop-shadow-sm" />
+        </span>
 
         {/* Quick Favorite Button */}
         <button

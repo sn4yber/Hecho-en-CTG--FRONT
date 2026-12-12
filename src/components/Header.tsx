@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react"
-import { springStep } from "@/utils/templateMotion"
+import { useState } from "react"
 import { PlusIcon, TicketIcon } from "@/components/Icons"
+import brandLogo from "../../logo.png"
 
 interface HeaderProps {
   active: string
@@ -22,75 +22,25 @@ const LINKS = [
 export function Header({
   active,
   compact,
-  reduced,
   bookingsCount,
   onGo,
   onOpenBookings,
   onOpenHostOnboarding,
 }: HeaderProps) {
-  const row = useRef<HTMLDivElement | null>(null)
-  const ink = useRef<HTMLDivElement | null>(null)
   const [hover, setHover] = useState("")
   const [open, setOpen] = useState(false)
-  const s = useRef({ l: 0, r: 0, vl: 0, vr: 0, tl: 0, tr: 0, raf: 0, init: false })
 
-  const target = hover || (compact ? active : "")
-
-  useEffect(() => {
-    const el = row.current
-    const pill = ink.current
-    if (!el || !pill) return
-    const link = el.querySelector('[data-id="' + target + '"]') as HTMLElement | null
-    const W = el.clientWidth
-    const st = s.current
-    if (link) {
-      st.tl = link.offsetLeft
-      st.tr = W - (link.offsetLeft + link.offsetWidth)
-    } else {
-      const mid = st.init ? st.l + (W - st.l - st.r) / 2 : W / 2
-      st.tl = mid
-      st.tr = W - mid
-    }
-    const paint = () =>
-      (pill.style.clipPath =
-        "inset(0 " + st.r.toFixed(2) + "px 0 " + st.l.toFixed(2) + "px round 999px)")
-
-    if (!st.init || reduced) {
-      st.l = st.tl
-      st.r = st.tr
-      st.init = true
-      paint()
-      return
-    }
-    const goingRight = st.tl > st.l
-    let last = performance.now()
-    cancelAnimationFrame(st.raf)
-    const tick = (now: number) => {
-      const dt = Math.min(0.032, (now - last) / 1000)
-      last = now
-      ;[st.l, st.vl] = springStep(st.l, st.vl, st.tl, dt, goingRight ? 150 : 420, goingRight ? 17 : 34)
-      ;[st.r, st.vr] = springStep(st.r, st.vr, st.tr, dt, goingRight ? 420 : 150, goingRight ? 34 : 17)
-      paint()
-      if (Math.abs(st.l - st.tl) + Math.abs(st.r - st.tr) + Math.abs(st.vl) + Math.abs(st.vr) > 0.3) {
-        st.raf = requestAnimationFrame(tick)
-      }
-    }
-    st.raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(st.raf)
-  }, [target, reduced, compact])
-
-  const items = (copy: boolean) =>
+  const highlighted = hover || (compact ? active : "")
+  const items = () =>
     LINKS.map((l) => (
       <a
         key={l.id}
         href={"#" + l.id}
-        data-id={copy ? undefined : l.id}
-        className="hj-link"
-        tabIndex={copy ? -1 : undefined}
-        aria-current={!copy && active === l.id ? "true" : undefined}
-        onMouseEnter={copy ? undefined : () => setHover(l.id)}
-        onFocus={copy ? undefined : () => setHover(l.id)}
-        onBlur={copy ? undefined : () => setHover("")}
+        className={`hj-link${highlighted === l.id ? " is-hovered" : ""}`}
+        aria-current={active === l.id ? "true" : undefined}
+        onMouseEnter={() => setHover(l.id)}
+        onFocus={() => setHover(l.id)}
+        onBlur={() => setHover("")}
         onClick={(e) => {
           e.preventDefault()
           onGo(l.id)
@@ -112,21 +62,11 @@ export function Header({
             onGo("home")
           }}
         >
-          <span className="flex h-6 w-1.5 flex-col overflow-hidden rounded-full" aria-hidden="true">
-            <span className="flex-1 bg-rojo" />
-            <span className="flex-1 bg-amarillo" />
-            <span className="flex-1 bg-verde" />
-          </span>
-          <span>
-            yosoy<span className="text-rojo">ctg</span>
-          </span>
+          <img src={brandLogo} alt="YosoyCTG" />
         </a>
 
-        <div className="hj-links" ref={row} onMouseLeave={() => setHover("")}>
-          {items(false)}
-          <div className="hj-links-ink" ref={ink} aria-hidden="true">
-            {items(true)}
-          </div>
+        <div className="hj-links" onMouseLeave={() => setHover("")}>
+          {items()}
         </div>
 
         <div className="hj-nav-actions">

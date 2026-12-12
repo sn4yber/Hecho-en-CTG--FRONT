@@ -91,6 +91,19 @@
   white-space: nowrap;
 }
 
+.hj-brand img {
+  display: block;
+  width: clamp(132px, 12vw, 168px);
+  height: auto;
+  max-height: 48px;
+  object-fit: contain;
+}
+
+.hj-nav[data-compact] .hj-brand img {
+  width: 136px;
+  max-height: 36px;
+}
+
 .hj-links {
   position: relative;
   display: flex;
@@ -98,24 +111,6 @@
   gap: 2px;
   font-size: 13.5px;
   font-weight: 500;
-}
-
-.hj-links-ink {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  pointer-events: none;
-  background: #fff;
-  color: var(--ink);
-  border-radius: 999px;
-  clip-path: inset(0 100% 0 0 round 999px);
-}
-
-.hj-nav[data-compact] .hj-links-ink {
-  background: var(--ink);
-  color: var(--bg);
 }
 
 .hj-link {
@@ -126,7 +121,11 @@
   padding: 8px 16px;
   border-radius: 999px;
   white-space: nowrap;
+  transition: background-color .18s ease, color .18s ease;
 }
+
+.hj-link.is-hovered { background: #fff; color: var(--ink); }
+.hj-nav[data-compact] .hj-link.is-hovered { background: var(--ink); color: var(--bg); }
 
 .hj-badge {
   font-size: 9px;
@@ -140,7 +139,7 @@
   line-height: 1;
 }
 
-.hj-links-ink .hj-badge {
+.hj-link.is-hovered .hj-badge {
   background: var(--amarillo);
   color: var(--ink);
 }
@@ -524,17 +523,10 @@
   z-index: 2;
 }
 
-.hj-sello-tag {
+.hj-verified-mark {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .94);
-  color: var(--ink);
-  font-size: 11px;
-  font-weight: 700;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  justify-content: center;
 }
 
 .hj-card-body {
@@ -1219,6 +1211,7 @@
 @keyframes hj-rise { from { opacity: 0; transform: translateY(.55em); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes hj-chin { from { opacity: 0; transform: translateY(.45em) rotate(6deg); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes hj-chout { from { opacity: 1; transform: none; filter: none; } to { opacity: 0; transform: translateY(-.4em) rotate(-5deg); filter: blur(8px); } }
+@keyframes dialog-pop { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
 
 @media (hover:hover) and (pointer:fine) {
   .hj-login:hover svg { transform: rotate(-18deg); }

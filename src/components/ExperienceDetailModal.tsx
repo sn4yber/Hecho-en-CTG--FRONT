@@ -15,9 +15,10 @@ import {
   CheckCircleIcon,
   CloseIcon,
   HeartIcon,
+  LocalSealIcon,
   MapPinIcon,
-  ShieldCheckIcon,
   StarIcon,
+  VerifiedBadgeIcon,
 } from "@/components/Icons"
 
 interface ExperienceDetailModalProps {
@@ -194,8 +195,9 @@ export function ExperienceDetailModal({
           <div className="hj-sheet-cap">
             <div>
               <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-cal/95 px-2.5 py-0.5 text-[11px] font-bold text-tinta">
-                <ShieldCheckIcon className="h-3.5 w-3.5 text-verde" />
+                <LocalSealIcon className="h-6 w-6 shrink-0" />
                 Sello Local · {experience.zone}
+                <VerifiedBadgeIcon className="h-4 w-4 shrink-0 text-verde" />
               </span>
               <h3>{experience.title}</h3>
             </div>

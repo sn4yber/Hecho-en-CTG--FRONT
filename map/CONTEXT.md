@@ -1,0 +1,38 @@
+# Mapa de arquitectura y cambios de yosoyctg
+
+Este mapa describe la SPA actual para orientar cambios en el código. El código citado es la fuente de verdad; los cambios de producto deben actualizar primero sus tipos y módulos dueños.
+
+## Nombres y dueños
+
+| Concepto | Fuente de verdad | Notas |
+| --- | --- | --- |
+| Experiencia | [src/types/marketplace.ts:48](../src/types/marketplace.ts#L48) | Se inicializa en [src/data/seedExperiences.ts](../src/data/seedExperiences.ts). |
+| Anfitrión | [src/types/marketplace.ts:18](../src/types/marketplace.ts#L18) | Relacionado con experiencias por `hostId`. |
+| Reserva y reseña | [src/types/marketplace.ts:70](../src/types/marketplace.ts#L70), [src/types/marketplace.ts:33](../src/types/marketplace.ts#L33) | Sus tipos y datos se mantienen en el store del navegador. |
+| Filtros | [src/types/marketplace.ts](../src/types/marketplace.ts) | `App` aplica filtros y orden; `FilterBar` edita sus criterios. |
+| Composición y navegación | [src/App.tsx:29](../src/App.tsx#L29) | Coordina secciones, diálogos y llamadas al store. |
+| Estado del marketplace | [src/hooks/useMarketplaceStore.ts:43](../src/hooks/useMarketplaceStore.ts#L43) | Experiencias, anfitriones, favoritos, reservas y reseñas usan `localStorage`. |
+| Footer activo | [src/components/Footer.tsx](../src/components/Footer.tsx) → [src/components/CartagenaTearFooter.tsx:251](../src/components/CartagenaTearFooter.tsx#L251) | `Footer` es la entrada usada por `App`; `CartagenaTearFooter` conserva la implementación visual. |
+
+## Flujos reales
+
+- **Explorar y filtrar:** `FilterBar` actualiza criterios; `App` calcula resultados; `CoverflowSection` y `ExperienceCard` presentan experiencias.
+- **Reservar y reseñar:** `ExperienceDetailModal` crea la reserva con `useMarketplaceStore`; `BookingsDrawer` la muestra y `ReviewModal` registra la reseña.
+- **Publicar como anfitrión:** `HostOnboardingModal` entrega perfil y experiencia a `App`; `addExperienceWithHost` los persiste en el store.
+- **Presentar la marca:** `Header`, `HeroSection`, `TrustSection` y `Footer` componen la navegación, portada, confianza y cierre visual.
+
+## Impacto de cambios
+
+| Si cambias… | Revisa también… |
+| --- | --- |
+| Campos de experiencia, anfitrión, reserva o reseña | `src/types/marketplace.ts`, `src/data/seedExperiences.ts`, `src/hooks/useMarketplaceStore.ts`, formularios y vistas que muestran ese dato. |
+| Búsqueda, zonas, fechas, categorías u orden | `src/App.tsx`, `src/components/FilterBar.tsx`, `src/data/seedExperiences.ts`, tarjetas y carrusel. |
+| Reserva o reseña | `src/components/ExperienceDetailModal.tsx`, `src/components/BookingsDrawer.tsx`, `src/components/ReviewModal.tsx`, `src/hooks/useMarketplaceStore.ts`. |
+| Publicación de anfitrión | `src/components/HostOnboardingModal.tsx`, `src/App.tsx`, `src/hooks/useMarketplaceStore.ts`. |
+| Marca, hero o footer | `src/components/Header.tsx`, `HeroSection.tsx`, `TrustSection.tsx`, `Footer.tsx`, `CartagenaTearFooter.tsx`, `src/styles/template.css`, `src/index.css`, `index.html` y `logo.png`. |
+
+## Alcance y rutas pendientes
+
+- La persistencia es local al navegador; el repositorio no configura API ni pagos en línea.
+- [src/components/Footer.tsx](../src/components/Footer.tsx) es el punto de entrada activo del footer.
+- `resetDemoData` sigue definido en `src/hooks/useMarketplaceStore.ts`, pero la App actual no lo llama.

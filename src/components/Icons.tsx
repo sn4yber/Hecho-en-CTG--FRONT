@@ -1,4 +1,4 @@
-import type { SVGProps } from "react"
+import { useId, type SVGProps } from "react"
 
 export function SearchIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -39,6 +39,41 @@ export function ShieldCheckIcon(props: SVGProps<SVGSVGElement>) {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
       <path d="m9 12 2 2 4-4" />
+    </svg>
+  )
+}
+
+/** Sello circular inspirado en el distintivo de la referencia y la cuadrilonga. */
+export function LocalSealIcon(props: SVGProps<SVGSVGElement>) {
+  const id = useId().replace(/:/g, "")
+  const topId = `${id}-local-seal-top`
+  const bottomId = `${id}-local-seal-bottom`
+  return (
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true" {...props}>
+      <circle cx="50" cy="50" r="47" fill="#fffaf0" stroke="#d62027" strokeWidth="2.5" />
+      <circle cx="50" cy="50" r="36.5" stroke="#d62027" strokeWidth=".8" />
+      <path id={topId} d="M14 50a36 36 0 0 1 72 0" />
+      <path id={bottomId} d="M86 50a36 36 0 0 1-72 0" />
+      <text fill="#d62027" fontSize="6.4" fontWeight="800" letterSpacing="1.2" textAnchor="middle">
+        <textPath href={`#${topId}`} startOffset="50%">PRESTADOR LOCAL VERIFICADO</textPath>
+      </text>
+      <text fill="#d62027" fontSize="5.8" fontWeight="800" letterSpacing="1.1" textAnchor="middle">
+        <textPath href={`#${bottomId}`} startOffset="50%">CARTAGENA · INDIVIDUAL</textPath>
+      </text>
+      <path d="M35 72V49a15 15 0 0 1 30 0v23Z" fill="#d62027" />
+      <path d="M39 68V49a11 11 0 0 1 22 0v19Z" fill="#ffd23f" />
+      <path d="M43 64V49a7 7 0 0 1 14 0v15Z" fill="#1f9d57" />
+      <path d="m50 44 2.2 5 5.3-2.4-2.4 5.3 5 2.2-5 2.2 2.4 5.3-5.3-2.4-2.2 5-2.2-5-5.3 2.4 2.4-5.3-5-2.2 5-2.2-2.4-5.3 5.3 2.4Z" fill="#fff" />
+    </svg>
+  )
+}
+
+/** Check compacto para indicar visualmente el estado verificado. */
+export function VerifiedBadgeIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <path d="M12 1.5 15 3l3.4-.3 1.3 3.1 3 1.6-.7 3.4 1.6 3-2.4 2.5.2 3.4-3.3 1-1.8 3-3.3-1.1L9.8 24l-2.2-2.6-3.4-.2-.4-3.4-2.7-2.1 1.3-3.1L1 9.3l2.8-1.9.8-3.3 3.4.1L10.4 2Z" fill="currentColor" />
+      <path d="m7.1 12.2 3.1 3.1 6.8-6.6" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
