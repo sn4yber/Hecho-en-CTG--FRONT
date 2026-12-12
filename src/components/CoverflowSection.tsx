@@ -9,6 +9,7 @@ import {
   type PointerEvent as RPointerEvent,
 } from "react"
 import type { Experience, HostProfile } from "@/types/marketplace"
+import { getClientTotal, getDeposit } from "@/services/priceRules"
 import { formatCOP, getAverageRating } from "@/utils/format"
 import { Arrow, cardPose, loopOffset, springStep } from "@/utils/templateMotion"
 import { LocalSealIcon, StarIcon, VerifiedBadgeIcon } from "@/components/Icons"
@@ -338,9 +339,12 @@ export function CoverflowSection({
                 <div className="hj-card-body">
                   <div className="hj-card-head">
                     <h3>{exp.title}</h3>
-                    <span className="hj-price">{formatCOP(exp.pricePerPerson)}</span>
+                    <span className="hj-price">{formatCOP(getClientTotal(exp.pricePerPerson))}</span>
                   </div>
                   <p>{host ? `Con ${host.name} · ${exp.subtitle}` : exp.subtitle}</p>
+                  <p className="tabular-nums">
+                    Precio {formatCOP(exp.pricePerPerson)} + comisión {formatCOP(getDeposit(exp.pricePerPerson))}
+                  </p>
                   <div className="hj-chips">
                     <span>{exp.zone}</span>
                     <span>{exp.durationHours} h</span>
@@ -362,7 +366,7 @@ export function CoverflowSection({
         </div>
 
         <span className="hj-live" aria-live="polite">
-          {activeExp.title + ", " + formatCOP(activeExp.pricePerPerson) + ", " + activeExp.zone}
+          {activeExp.title + ", " + "total " + formatCOP(getClientTotal(activeExp.pricePerPerson)) + ", " + activeExp.zone}
         </span>
 
         <div className="hj-ctrl" data-rv="">

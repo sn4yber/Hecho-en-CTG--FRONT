@@ -27,7 +27,7 @@
 
 Los datos de la sección 3 del documento de fronting (32 prestadores, 11 servicios) están en `src/data/seedServices.ts`, y las reglas de cálculo en `src/services/priceRules.ts`:
 
-- Reserva: 10 % del precio, con tope de $15.000.
+- Reserva: siempre el 10 % del precio, sin tope ni mínimo.
 - Rango: mínimo y máximo de al menos tres precios válidos de la zona.
 - En revisión: precio mayor a 1,4 veces la mediana; sale del rango hasta que administración lo acepte.
 - Pausa: dos reportes con código de personas distintas, confirmados por administración.

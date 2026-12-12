@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { getDeposit, getOnSiteAmount, getPriceLabel } from "@/services/priceRules"
+import { getDeposit, getOnSiteAmount, getPriceLabel, getPriceParts } from "@/services/priceRules"
 import type { Booking, Experience } from "@/types/marketplace"
 import { formatCOP, formatShortDate } from "@/utils/format"
 import { Card, Tabs } from "./shared"
@@ -63,6 +63,8 @@ export function TouristPanel({
                         <p className="mt-1 text-xs font-semibold text-tinta tabular-nums">
                           {booking.status === "completada" ? "Realizada" : "Confirmada"} · En el lugar{" "}
                           {formatCOP(getOnSiteAmount(booking.totalAmount, booking.deposit ?? getDeposit(booking.totalAmount)))}
+                          {" + comisión "}
+                          {formatCOP(booking.deposit ?? getDeposit(booking.totalAmount))}
                         </p>
                         <div className="mt-3 flex flex-wrap gap-2">
                           {booking.status === "confirmada" && (
@@ -96,7 +98,7 @@ export function TouristPanel({
                 <button type="button" onClick={() => onSelectExperience(suggestion)} className="ctg-feature">
                   <img src={suggestion.imageUrl} alt="" />
                   <span>
-                    <small>{suggestion.zone} · {getPriceLabel(suggestion)}</small>
+                    <small>{suggestion.zone} · {getPriceParts(suggestion) ? `Total ${getPriceParts(suggestion)?.total}` : getPriceLabel(suggestion)}</small>
                     <strong>{suggestion.title}</strong>
                   </span>
                 </button>
@@ -120,7 +122,7 @@ export function TouristPanel({
                         <img src={item.imageUrl} alt="" />
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-bold text-tinta">{item.title}</span>
-                          <span className="block text-xs text-tinta-muted">{item.zone} · {getPriceLabel(item)}</span>
+                          <span className="block text-xs text-tinta-muted">{item.zone} · {getPriceParts(item) ? `Total ${getPriceParts(item)?.total}` : getPriceLabel(item)}</span>
                         </span>
                       </button>
                     </li>

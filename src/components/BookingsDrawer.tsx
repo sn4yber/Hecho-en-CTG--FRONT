@@ -140,8 +140,16 @@ export function BookingsDrawer({
                     </div>
                     {booking.deposit !== undefined && (
                       <div className="col-span-2 flex items-center justify-between">
-                        <span className="text-tinta-muted">Reserva, ya pagada</span>
+                        <span className="text-tinta-muted">Comisión, ya pagada</span>
                         <span className="font-semibold text-tinta tabular-nums">{formatCOP(booking.deposit)}</span>
+                      </div>
+                    )}
+                    {booking.deposit !== undefined && (
+                      <div className="col-span-2 flex items-center justify-between">
+                        <span className="font-bold text-tinta">Total</span>
+                        <span className="font-bold text-tinta tabular-nums">
+                          {formatCOP(getOnSiteAmount(booking.totalAmount, booking.deposit) + booking.deposit)}
+                        </span>
                       </div>
                     )}
                   </div>

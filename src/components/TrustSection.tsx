@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties, type RefObject } from "react"
-import { getDeposit, PRICE_RULES } from "@/services/priceRules"
+import { getClientTotal, getDeposit, PRICE_RULES } from "@/services/priceRules"
 import { formatCOP } from "@/utils/format"
 import { Roll, useInView } from "@/utils/templateMotion"
 
@@ -159,21 +159,22 @@ export function TrustSection({
           </button>
         </div>
 
-        {/* Card 3: Reserva: porcentaje, tope y ejemplos */}
+        {/* Card 3: Reserva: porcentaje y ejemplos */}
         <div className="hj-tile hj-statc" data-rv="" style={{ "--rd": "220ms" } as CSSProperties}>
           <div className="hj-big">
             {DEPOSIT_PCT}
           </div>
-          <h4>Reserva del {DEPOSIT_PCT}</h4>
+          <h4>Comisión del {DEPOSIT_PCT}, a la vista</h4>
           <p>
-            Al reservar pagas el {DEPOSIT_PCT} del precio y el precio del prestador lo pagas en el lugar. La reserva nunca pasa de {formatCOP(PRICE_RULES.depositCap)}.
+            Ves todo desde el principio: al reservar pagas nuestra comisión y en el lugar, el precio del prestador. La comisión es siempre el {DEPOSIT_PCT}, sin importar el precio.
           </p>
           <table className="hj-ejemplos">
             <thead>
               <tr>
                 <th scope="col">Ejemplo</th>
                 <th scope="col">Precio</th>
-                <th scope="col">Reserva</th>
+                <th scope="col">Comisión</th>
+                <th scope="col">Total</th>
               </tr>
             </thead>
             <tbody>
@@ -182,6 +183,7 @@ export function TrustSection({
                   <th scope="row">{e.label}</th>
                   <td>{formatCOP(e.price)}</td>
                   <td>{formatCOP(getDeposit(e.price))}</td>
+                  <td>{formatCOP(getClientTotal(e.price))}</td>
                 </tr>
               ))}
             </tbody>

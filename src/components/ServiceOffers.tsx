@@ -1,7 +1,8 @@
 import type { ReactNode } from "react"
 import type { Experience, HostProfile } from "@/types/marketplace"
-import { evaluateOffers, getHostLevel, getOfferRating } from "@/services/priceRules"
+import { evaluateOffers, getDeposit, getHostLevel, getOfferRating } from "@/services/priceRules"
 import { formatCOP } from "@/utils/format"
+import { FairPrice } from "@/components/FairPrice"
 import { CheckCircleIcon, StarIcon } from "@/components/Icons"
 
 interface ServiceOffersProps {
@@ -25,7 +26,7 @@ export function PriceRangeBar({ experience, hostId }: { experience: Experience; 
   return (
     <div>
       <p className="text-sm text-tinta">
-        Rango en {zone}:{" "}
+        Rango de precio del prestador en {zone}:{" "}
         <strong className="font-display text-base font-extrabold tabular-nums">
           {formatCOP(range.min)} a {formatCOP(range.max)}
         </strong>
@@ -116,6 +117,11 @@ export function ServiceOffers({ experience, hostsById, selectedHostId, onSelect 
                   >
                     {offer.price === null ? "Aporte" : formatCOP(offer.price)}
                   </span>
+                  {offer.price !== null && (
+                    <span className="mt-0.5 block text-[11px] font-semibold text-tinta-muted tabular-nums">
+                      + {formatCOP(getDeposit(offer.price))} comisión
+                    </span>
+                  )}
                   {inReview && <span className="mt-0.5 block text-[11px] font-semibold text-amarillo-ink">en revisión</span>}
                 </span>
               </label>
@@ -125,6 +131,12 @@ export function ServiceOffers({ experience, hostsById, selectedHostId, onSelect 
       </fieldset>
 
       {selected && provider && (
+        <>
+        {!contribution && selected.price !== null && (
+          <div className="mt-4 rounded-2xl border border-border bg-arena-soft p-4">
+            <FairPrice price={selected.price} />
+          </div>
+        )}
         <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
           <Detail term="Presentado por">{provider.presentedBy}</Detail>
           <Detail term="Qué incluye">
@@ -133,16 +145,15 @@ export function ServiceOffers({ experience, hostsById, selectedHostId, onSelect 
               {selected.includes}
             </span>
           </Detail>
-          <Detail term={contribution ? "Aporte sugerido" : "Precio total"}>
-            <span className="tabular-nums">
-              {contribution
-                ? `${formatCOP(contribution.min)} a ${formatCOP(contribution.max)}`
-                : formatCOP(selected.price ?? 0)}
-            </span>
-          </Detail>
+          {contribution && (
+            <Detail term="Aporte sugerido, sin comisión">
+              <span className="tabular-nums">{`${formatCOP(contribution.min)} a ${formatCOP(contribution.max)}`}</span>
+            </Detail>
+          )}
           {provider.acceptsTip && !contribution && <Detail term="Propina">Voluntaria</Detail>}
           {provider.bio && <Detail term="Sobre el prestador">{provider.bio}</Detail>}
         </dl>
+        </>
       )}
     </div>
   )

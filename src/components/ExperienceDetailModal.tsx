@@ -12,7 +12,8 @@ import type { Booking, Experience, HostProfile } from "@/types/marketplace"
 import type { AccountProfile } from "@/types/accounts"
 import { BookingPass } from "@/components/BookingPass"
 import { ServiceOffers } from "@/components/ServiceOffers"
-import { getDeposit, getHostLevel, getOnSiteAmount, getPriceLabel, PRICE_RULES } from "@/services/priceRules"
+import { getDeposit, getHostLevel, getPriceLabel, getPriceParts } from "@/services/priceRules"
+import { COMMISSION_PCT, FairPrice } from "@/components/FairPrice"
 import { formatCOP, formatShortDate, getAverageRating, getInitials } from "@/utils/format"
 import {
   CalendarIcon,
@@ -171,9 +172,6 @@ export function ExperienceDetailModal({
   const { avg, count } = getAverageRating(reviews)
   const totalAmount = offer ? offer.price ?? 0 : experience.pricePerPerson * guests
   const deposit = getDeposit(totalAmount)
-  const hostAmount = Math.round((totalAmount * experience.priceBreakdown.hostSharePct) / 100)
-  const suppliesAmount = Math.round((totalAmount * experience.priceBreakdown.suppliesPct) / 100)
-  const platformAmount = totalAmount - hostAmount - suppliesAmount
 
   const handleBookingSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -236,7 +234,7 @@ export function ExperienceDetailModal({
               </span>
               <h3>{experience.title}</h3>
             </div>
-            {!offer && <span className="hj-price">{getPriceLabel(experience)}</span>}
+            {!offer && <span className="hj-price">Total {getPriceParts(experience)?.total ?? getPriceLabel(experience)} / pers.</span>}
           </div>
         </div>
 
@@ -357,30 +355,6 @@ export function ExperienceDetailModal({
             </div>
           </div>
 
-          {/* Fair Price Breakdown */}
-          <div className="mt-5 rounded-2xl border border-border bg-cal p-4">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span>Transparencia de precio justo</span>
-              <span className="text-verde">0% cargos ocultos</span>
-            </div>
-            <div className="mt-2 flex h-2.5 w-full overflow-hidden rounded-full bg-arena-deep" aria-hidden="true">
-              <div className="bg-verde" style={{ width: `${experience.priceBreakdown.hostSharePct}%` }} />
-              <div className="bg-amarillo" style={{ width: `${experience.priceBreakdown.suppliesPct}%` }} />
-              <div className="bg-rojo" style={{ width: `${experience.priceBreakdown.platformPct}%` }} />
-            </div>
-            <div className="mt-2 flex flex-wrap justify-between gap-2 text-[11px] text-tinta-muted tabular-nums">
-              <span>
-                <strong className="text-verde">{experience.priceBreakdown.hostSharePct}%</strong> directo al local
-              </span>
-              <span>
-                <strong className="text-tinta">{experience.priceBreakdown.suppliesPct}%</strong> insumos barrio
-              </span>
-              <span>
-                <strong className="text-tinta">{experience.priceBreakdown.platformPct}%</strong> verificación
-              </span>
-            </div>
-          </div>
-
           </>
           )}
 
@@ -396,7 +370,7 @@ export function ExperienceDetailModal({
                 <BookingPass booking={confirmedBooking} />
                 <p className="text-xs text-tinta-muted tabular-nums">
                   {formatShortDate(confirmedBooking.date)} · {confirmedBooking.guests}{" "}
-                  {confirmedBooking.guests === 1 ? "persona" : "personas"} · Reserva pagada:{" "}
+                  {confirmedBooking.guests === 1 ? "persona" : "personas"} · Comisión pagada:{" "}
                   {formatCOP(confirmedBooking.deposit ?? 0)} (pago simulado)
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -416,6 +390,12 @@ export function ExperienceDetailModal({
               <div className="space-y-3">
                 <p className="font-display text-lg font-extrabold text-tinta">Identifícate para reservar</p>
                 <p className="text-sm leading-relaxed text-tinta-muted">Cada reserva queda vinculada al perfil de la persona que viaja. En esta demo puedes elegir un usuario de prueba.</p>
+                {!offer && (
+                  <>
+                    <p className="text-xs font-semibold text-tinta">Por {guests} {guests === 1 ? "persona" : "personas"}</p>
+                    <FairPrice price={totalAmount} />
+                  </>
+                )}
                 <button type="button" onClick={onOpenAccount} className="w-full rounded-full bg-verde py-3 text-sm font-bold text-cal transition hover:bg-[#176332] active:scale-[0.99]">
                   {account ? "Cambiar a perfil de turista" : "Elegir perfil de turista"}
                 </button>
@@ -424,7 +404,7 @@ export function ExperienceDetailModal({
               <form onSubmit={handleBookingSubmit} className="space-y-3">
                 <div className="flex items-baseline justify-between">
                   <span className="font-display text-lg font-extrabold text-tinta tabular-nums">
-                    {offer ? `Reservar con ${host.name}` : `Reservar · ${formatCOP(experience.pricePerPerson)} / pers.`}
+                    {offer ? `Reservar con ${host.name}` : "Reserva tu experiencia"}
                   </span>
                 </div>
 
@@ -491,25 +471,12 @@ export function ExperienceDetailModal({
                   className="w-full rounded-xl border border-border bg-cal px-3 py-2 text-xs text-tinta"
                 />
 
-                {!offer && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-tinta-muted tabular-nums">
-                    <span>Ingreso directo al anfitrión: {formatCOP(hostAmount)}</span>
-                    <span>Insumos y verificación: {formatCOP(suppliesAmount + platformAmount)}</span>
-                  </div>
-                )}
-
-                <dl className="space-y-1.5 border-t border-border pt-3 text-sm tabular-nums">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-tinta-muted">Prestador, en el lugar</dt>
-                    <dd className="font-bold text-tinta">{formatCOP(getOnSiteAmount(totalAmount, deposit))}</dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-tinta-muted">Reserva, pago ahora</dt>
-                    <dd className="font-display text-lg font-extrabold text-tinta">{formatCOP(deposit)}</dd>
-                  </div>
-                </dl>
+                <div className="border-t border-border pt-3">
+                  {!offer && <p className="mb-1.5 text-xs font-semibold text-tinta">Por {guests} {guests === 1 ? "persona" : "personas"}</p>}
+                  <FairPrice price={totalAmount} />
+                </div>
                 <p className="text-xs text-tinta-muted tabular-nums">
-                  La reserva tiene un tope visible: nunca pagas más de {formatCOP(PRICE_RULES.depositCap)}. En este prototipo el pago es simulado.
+                  Sin cobros ocultos. La comisión es siempre el {COMMISSION_PCT}. En este prototipo el pago es simulado.
                 </p>
 
                 {formError && (
@@ -522,7 +489,7 @@ export function ExperienceDetailModal({
                   type="submit"
                   className="ctg-btn ctg-btn--primary w-full"
                 >
-                  Pagar reserva · {formatCOP(deposit)}
+                  Reservar · pagar comisión {formatCOP(deposit)}
                 </button>
               </form>
             )}
