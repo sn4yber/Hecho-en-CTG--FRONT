@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" role="img" aria-labelledby="title desc">
+  <title id="title">Trenzado tradicional en Cartagena</title>
+  <desc id="desc">Una estilista afrocaribeña trenza el cabello de una clienta en un patio colorido de Cartagena.</desc>
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f2b66f"/><stop offset="1" stop-color="#e58c61"/></linearGradient>
+    <linearGradient id="dress" x2="1" y2="1"><stop stop-color="#147b72"/><stop offset="1" stop-color="#09534f"/></linearGradient>
+    <linearGradient id="hair" x2="1"><stop stop-color="#281914"/><stop offset=".5" stop-color="#100d0c"/><stop offset="1" stop-color="#39231c"/></linearGradient>
+    <linearGradient id="skin" x2="1" y2="1"><stop stop-color="#8b4d36"/><stop offset="1" stop-color="#5d3028"/></linearGradient>
+    <pattern id="tiles" width="90" height="54" patternUnits="userSpaceOnUse"><path d="M0 0H90M0 0V54M45 0V54M0 27H90" fill="none" stroke="#c87753" stroke-opacity=".25" stroke-width="3"/></pattern>
+  </defs>
+  <rect width="900" height="1200" fill="#f5d7a8"/>
+  <rect width="900" height="780" fill="url(#wall)"/>
+  <path d="M0 128h210v420H0z" fill="#278b89"/><path d="M20 150h170v375H20z" fill="#a8d8c8"/>
+  <path d="M40 180h130v165H40z" fill="#447b73"/><path d="M100 180v165M40 262h130" stroke="#e5ba75" stroke-width="13"/>
+  <path d="M675 110h225v395H675z" fill="#cd5a4f"/><path d="M704 145h169v304H704z" fill="#f3c78e"/>
+  <path d="M704 245h169M788 145v304" stroke="#b74643" stroke-width="18"/>
+  <rect y="780" width="900" height="420" fill="#e9c594"/><rect y="780" width="900" height="420" fill="url(#tiles)"/>
+  <path d="M45 770c35-120 8-175 66-245M70 667c-58-32-72-60-74-98M87 600c58-47 63-80 63-121M56 703c-25 0-43 8-55 22" fill="none" stroke="#547747" stroke-width="13"/>
+  <ellipse cx="55" cy="565" rx="45" ry="20" fill="#4d8155" transform="rotate(-28 55 565)"/><ellipse cx="150" cy="475" rx="48" ry="19" fill="#548657" transform="rotate(-35 150 475)"/><ellipse cx="8" cy="568" rx="46" ry="17" fill="#76915a" transform="rotate(24 8 568)"/>
+  <!-- client seated in the foreground -->
+  <path d="M294 1200c10-188 38-326 139-379 66-34 152-28 214 17 87 64 118 205 134 362z" fill="#df9d62"/>
+  <path d="M333 1200c20-180 59-319 133-376 59-45 164-43 225 8 69 57 101 209 117 368z" fill="#e4ac70"/>
+  <path d="M419 728c22-59 42-98 94-116 52-18 116 3 145 44 21 31 28 72 21 104-8 40-35 85-76 105-48 23-112 7-151-29-30-27-47-70-33-108z" fill="url(#skin)"/>
+  <!-- parted hair and long braids -->
+  <path d="M393 765c-14-102 22-192 105-225 71-29 155 3 183 76 15 40 15 101 2 143-20-28-34-60-53-87-32-46-74-66-120-76-23 44-63 80-117 105z" fill="url(#hair)"/>
+  <path d="M426 746c4-87 33-142 81-190M458 749c17-92 43-151 83-195M494 747c25-99 54-147 88-174M529 752c38-81 67-119 103-139M566 767c40-67 75-97 104-105" fill="none" stroke="#b77749" stroke-width="8" stroke-linecap="round"/>
+  <path d="M422 780c-28 81-39 184-28 319M454 780c-17 93-18 194-6 348M488 771c-4 92 6 211 19 429M527 765c12 95 33 204 53 435M564 768c25 79 55 170 88 370M600 775c35 76 71 139 111 276" fill="none" stroke="#17100e" stroke-width="19" stroke-linecap="round"/>
+  <path d="M422 780c-28 81-39 184-28 319M454 780c-17 93-18 194-6 348M488 771c-4 92 6 211 19 429M527 765c12 95 33 204 53 435M564 768c25 79 55 170 88 370M600 775c35 76 71 139 111 276" fill="none" stroke="#70432f" stroke-width="4" stroke-linecap="round"/>
+  <!-- stylist leaning in, hands actively braiding -->
+  <path d="M593 481c12-79 72-120 140-100 57 17 80 80 58 136-17 42-51 70-103 71-55 1-103-49-95-107z" fill="url(#skin)"/>
+  <path d="M587 491c-15-88 43-153 121-154 73 0 114 59 104 131-45-10-66-49-76-81-24 36-70 66-149 74z" fill="#231713"/>
+  <path d="M561 604c29-55 76-82 141-72 77 11 117 72 131 164l23 208-201 39-93-191z" fill="url(#dress)"/>
+  <path d="M623 625c-49 29-91 67-121 119-23 40-25 83 9 99 29 14 52-14 71-41l85-112M759 630c-43 8-75 27-105 61l-91 102c-24 27-51 43-69 25-19-19-1-50 20-75l90-110c38-46 92-66 147-67" fill="none" stroke="url(#skin)" stroke-width="35" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- fingers separate and weave a small section -->
+  <path d="M548 833c-18-24-14-54 5-70l32-26M565 849c-9-24-3-50 19-67l26-20M587 858c-4-21 7-42 29-55l22-13M655 738c-25 4-45 17-60 37M674 757c-29 0-49 11-65 31" fill="none" stroke="#b87451" stroke-width="13" stroke-linecap="round"/>
+  <path d="M610 880c24 15 58 17 84 7" fill="none" stroke="#f0c24f" stroke-width="7"/>
+  <path d="M280 1042h392v29H280z" fill="#76503c"/><path d="M311 1068v132M642 1068v132" stroke="#654331" stroke-width="23"/>
+</svg>

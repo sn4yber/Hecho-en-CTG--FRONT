@@ -1,4 +1,5 @@
 import { createServiceExperiences, SERVICE_HOSTS } from "@/data/seedServices"
+import { CARTAGENA_IMAGES } from "@/data/cartagenaImages"
 import type { Category, Experience, HostProfile, Zone } from "@/types/marketplace"
 
 export const ZONES: Zone[] = [
@@ -149,7 +150,7 @@ const SIGNATURE_EXPERIENCES: Experience[] = [
     durationHours: 3,
     maxGuests: 8,
     meetingPoint: "Muelle comunitario Calle 24, La Boquilla (frente al parador Manglar Vivo)",
-    imageUrl: "/experiences/1544551763-46a013bb70d5.webp",
+    imageUrl: CARTAGENA_IMAGES.boquillaMangrove,
     imageAlt: "Canoa navegando entre manglares tranquilos en La Boquilla",
     includes: [
       "Canoa de madera con remero nativo certificado",
@@ -197,8 +198,8 @@ const SIGNATURE_EXPERIENCES: Experience[] = [
     durationHours: 2.5,
     maxGuests: 10,
     meetingPoint: "Plazoleta de acceso sector Marbella, Gran Malecón del Mar",
-    imageUrl: "/experiences/1507525428034-b723cf961d3e.webp",
-    imageAlt: "Atardecer frente al mar Caribe en el Gran Malecón del Mar",
+    imageUrl: CARTAGENA_IMAGES.cartagenaBike,
+    imageAlt: "Mujeres recorren en bicicleta una calle colorida de Cartagena",
     includes: [
       "Bicicleta urbana en excelente estado y casco",
       "Degustación de raspao tradicional o jugo de corozo",
@@ -245,8 +246,8 @@ const SIGNATURE_EXPERIENCES: Experience[] = [
     durationHours: 3,
     maxGuests: 6,
     meetingPoint: "Carrera 3 # 68-14, Barrio Crespo (portón verde)",
-    imageUrl: "/experiences/1555939594-58d7cb561ad1.webp",
-    imageAlt: "Preparación gastronómica tradicional en cocina local de Crespo",
+    imageUrl: CARTAGENA_IMAGES.postaCartagenera,
+    imageAlt: "Posta cartagenera con acompañamientos tradicionales del Caribe",
     includes: [
       "Todos los ingredientes frescos comprados en mercado local",
       "Almuerzo completo preparado en grupo (opción vegetariana disponible)",
@@ -285,8 +286,8 @@ const SIGNATURE_EXPERIENCES: Experience[] = [
     durationHours: 2,
     maxGuests: 8,
     meetingPoint: "Playa Marbella, módulo formal #4 frente al Malecón",
-    imageUrl: "/experiences/1502680390469-be75c86b636f.webp",
-    imageAlt: "Tabla y mar tranquilo al amanecer en las playas de Marbella",
+    imageUrl: CARTAGENA_IMAGES.paddleboard,
+    imageAlt: "Actividad de paddleboard en las aguas de Cartagena",
     includes: [
       "Tabla de paddleboard, remo ajustable y chaleco salvavidas",
       "Inducción técnica de 15 minutos en arena para principiantes",
@@ -323,8 +324,8 @@ const SIGNATURE_EXPERIENCES: Experience[] = [
     durationHours: 2,
     maxGuests: 12,
     meetingPoint: "Calle 70 # 4-22, Crespo",
-    imageUrl: "/experiences/1511671782779-c97d3d27a1d4.webp",
-    imageAlt: "Instrumentos y sesión musical en patio cultural de Crespo",
+    imageUrl: CARTAGENA_IMAGES.drums,
+    imageAlt: "Músicos y tambores en una celebración callejera de Cartagena",
     includes: [
       "Tambor alegre o llamador individual durante todo el taller",
       "Guía rítmica para nivel inicial o intermedio",
@@ -360,8 +361,8 @@ const SIGNATURE_EXPERIENCES: Experience[] = [
     durationHours: 2.5,
     maxGuests: 8,
     meetingPoint: "Calle del Espíritu Santo # 29-18, Getsemaní",
-    imageUrl: "/experiences/1452860606245-08befc0ff44b.webp",
-    imageAlt: "Manos trabajando fibras naturales en taller artesanal de Getsemaní",
+    imageUrl: CARTAGENA_IMAGES.iracaWeaving,
+    imageAlt: "Artesana de Bolívar tejiendo fibras de palma de iraca",
     includes: [
       "Fibra de palma de iraca curada y tintes botánicos",
       "Pieza terminada para llevarte a casa",
@@ -388,8 +389,8 @@ const SIGNATURE_EXPERIENCES: Experience[] = [
     durationHours: 4.5,
     maxGuests: 10,
     meetingPoint: "Muelle de Castillogrande (lancha oficial Punta Arena)",
-    imageUrl: "/experiences/1507525428034-b723cf961d3e.webp",
-    imageAlt: "Costa luminosa de Tierra Bomba frente a Cartagena",
+    imageUrl: CARTAGENA_IMAGES.tierraBombaCoast,
+    imageAlt: "Costa y vegetación nativa de Tierra Bomba, frente a Cartagena",
     includes: [
       "Transporte marítimo ida y vuelta en lancha formal con chaleco",
       "Caminata guiada por sendero ecológico de Tierra Bomba",

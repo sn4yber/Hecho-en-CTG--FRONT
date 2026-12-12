@@ -1,4 +1,5 @@
 import type { Category, Experience, HostProfile, ImageCredit, ProviderLevel, Zone } from "@/types/marketplace"
+import { CARTAGENA_IMAGES } from "@/data/cartagenaImages"
 
 /**
  * Sección 3 del documento de fronting (12/12/2026): 32 prestadores en 11 servicios.
@@ -29,8 +30,8 @@ const SERVICES: ServiceSeed[] = [
     zone: "Bocagrande",
     category: "Playa y Descanso",
     includes: "Masaje de 30 minutos",
-    imageUrl: "/experiences/1507525428034-b723cf961d3e.webp",
-    imageAlt: "Playa frente al mar Caribe",
+    imageUrl: CARTAGENA_IMAGES.tierraBombaBeach,
+    imageAlt: "Playa de arena y vegetación caribeña en Cartagena",
     rows: [
       ["Masajes A", "Reconocido", 40000, 4.3],
       ["Masajes B", "Confiable", 50000, 4.8],
@@ -44,9 +45,8 @@ const SERVICES: ServiceSeed[] = [
     zone: "La Boquilla",
     category: "Playa y Descanso",
     includes: "Parasol, 2 sillas y mesa",
-    imageUrl: "/experiences/carpas.webp",
-    imageAlt: "Carpas y parasoles en una playa de Cartagena",
-    imageCredit: { author: "Joe Ross from Lansing, Michigan", license: "CC BY-SA 2.0", url: "https://commons.wikimedia.org/wiki/File:Playa_Bocagrande_-_Cartagena,_Colombia_-_January_2016.jpg" },
+    imageUrl: CARTAGENA_IMAGES.boquillaBeach,
+    imageAlt: "Carpas de playa instaladas junto al mar en Cartagena",
     rows: [
       ["Carpas A", "Capacitado", 45000, 4.4],
       ["Carpas B", "Confiable", 50000, 4.7],
@@ -59,8 +59,8 @@ const SERVICES: ServiceSeed[] = [
     zone: "La Boquilla",
     category: "Gastronomía",
     includes: "Un almuerzo típico",
-    imageUrl: "/experiences/1555939594-58d7cb561ad1.webp",
-    imageAlt: "Comida tradicional recién preparada",
+    imageUrl: CARTAGENA_IMAGES.cartagenaFood,
+    imageAlt: "Arroz de mariscos, preparación tradicional del Caribe cartagenero",
     rows: [
       ["Cocina A", "Reconocido", 40000, 4.2],
       ["Cocina B", "Capacitado", 45000, 4.5],
@@ -103,8 +103,8 @@ const SERVICES: ServiceSeed[] = [
     zone: "Centro",
     category: "Cultura y Música",
     includes: "Recorrido guiado en grupo",
-    imageUrl: "/hero-cartagena-mobile.webp",
-    imageAlt: "Calle de casas coloridas con balcones en Cartagena",
+    imageUrl: CARTAGENA_IMAGES.cartagenaStreet,
+    imageAlt: "Calle y fachadas tradicionales de Cartagena de Indias",
     rows: [
       ["Guía A", "Capacitado", 80000, 4.5],
       ["Guía B", "Confiable", 120000, 4.8],
@@ -147,9 +147,8 @@ const SERVICES: ServiceSeed[] = [
     zone: "Crespo",
     category: "Arte y Oficios",
     includes: "Trenzado de un peinado medio",
-    imageUrl: "/experiences/trenzado.webp",
-    imageAlt: "Manos trenzando cabello",
-    imageCredit: { author: "Meritkosy", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Hair_braiding.jpg" },
+    imageUrl: CARTAGENA_IMAGES.cartagenaBraids,
+    imageAlt: "Mujer afrocaribeña luce trenzas largas con cuentas decorativas",
     rows: [
       ["Trenzas A", "Reconocido", 30000, 4.3],
       ["Trenzas B", "Capacitado", 50000, 4.6],
@@ -162,8 +161,8 @@ const SERVICES: ServiceSeed[] = [
     zone: "San Diego",
     category: "Arte y Oficios",
     includes: "Un sombrero o una manilla",
-    imageUrl: "/experiences/1452860606245-08befc0ff44b.webp",
-    imageAlt: "Manos trabajando una pieza artesanal",
+    imageUrl: CARTAGENA_IMAGES.handmadeCraft,
+    imageAlt: "Pieza artesanal tejida a mano con fibras naturales de Bolívar",
     rows: [
       ["Artesanías A", "Reconocido", 10000, 4.2],
       ["Artesanías B", "Capacitado", 20000, 4.5],

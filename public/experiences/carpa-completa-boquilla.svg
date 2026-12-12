@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 675" role="img" aria-labelledby="title desc">
+  <title id="title">Carpa completa en La Boquilla</title>
+  <desc id="desc">Un parasol amplio da sombra a dos sillas y una mesa frente al mar Caribe, con palmeras y manglar de La Boquilla al fondo.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#78c9d3"/><stop offset="1" stop-color="#e4d7a1"/></linearGradient>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#31aeb0"/><stop offset="1" stop-color="#16838d"/></linearGradient>
+    <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#f3d59b"/><stop offset="1" stop-color="#d9aa68"/></linearGradient>
+  </defs>
+  <rect width="900" height="675" fill="url(#sky)"/>
+  <circle cx="738" cy="108" r="49" fill="#ffd27b"/>
+  <path d="M0 285c84-43 163-28 232-7 89 27 157 11 236-15 108-36 196-24 432 20v116H0z" fill="#4d8060"/>
+  <path d="M0 319c106-34 205 23 306-3 84-22 130-58 219-40 127 26 209-10 375 16v99H0z" fill="#286b58"/>
+  <path d="M0 332c91-12 142 19 225 16 80-3 118-37 200-17 92 22 163-9 253-1 75 7 139 25 222 12v171H0z" fill="url(#sea)"/>
+  <path d="M0 459c173-25 277 14 427-2 155-17 281-31 473-2v220H0z" fill="url(#sand)"/>
+  <path d="M0 458c167-23 271 13 426-3 160-16 292-29 474-3" fill="none" stroke="#f7e6ba" stroke-width="10" opacity=".75"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M96 320c6-104 7-178 0-251" stroke="#78513a" stroke-width="15"/>
+    <path d="M96 76C42 29 30 45 17 68M97 76c-22-66-8-76 8-74m-8 74c16-63 39-72 54-67m-54 67c48-46 69-42 81-29m-81 29c58-21 77-7 83 10m-83-10c-47-16-69-5-83 13" stroke="#33764f" stroke-width="13"/>
+    <path d="M806 319c-4-95 5-150 21-207" stroke="#79513a" stroke-width="13"/>
+    <path d="M827 112c-48-42-67-32-78-14m78 14c-10-59 5-71 22-70m-22 70c27-58 47-60 59-52m-59 52c50-35 68-26 76-11m-76 11c-45-23-66-16-79-1" stroke="#32734c" stroke-width="12"/>
+  </g>
+  <ellipse cx="454" cy="570" rx="257" ry="31" fill="#916d49" opacity=".22"/>
+  <!-- Full-size beach umbrella and its center pole -->
+  <path d="M206 328c13-145 120-231 247-231s234 86 247 231c-59-32-113-37-164-15-55-24-110-24-165 0-53-22-107-17-165 15z" fill="#f6e8c8" stroke="#fff7e5" stroke-width="8"/>
+  <path d="M206 328c58-32 112-37 165-15l82-216v231c-80-35-164-34-247 0z" fill="#d85b48"/>
+  <path d="M453 97v408" stroke="#875339" stroke-width="13"/>
+  <path d="M206 328c81-34 165-35 247 0 81-35 165-34 247 0" fill="none" stroke="#b14b3d" stroke-width="7"/>
+  <!-- Two chairs -->
+  <g stroke="#684832" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M264 430l-19 104m109-104 27 104m-125-48 123 0m-102-76 91 0" fill="none"/>
+    <path d="M552 430l-19 104m109-104 27 104m-125-48 123 0m-102-76 91 0" fill="none"/>
+  </g>
+  <path d="M265 418h93l-10 73h-94z" fill="#2b9892" stroke="#f4d796" stroke-width="7"/>
+  <path d="M553 418h93l-10 73h-94z" fill="#e8a247" stroke="#f4d796" stroke-width="7"/>
+  <!-- Small table between the chairs -->
+  <ellipse cx="455" cy="472" rx="46" ry="15" fill="#a65f3b"/>
+  <path d="M455 482v52m-29 0h58" stroke="#684832" stroke-width="11" stroke-linecap="round"/>
+  <path d="M445 450c-5-11 2-20 10-20s15 9 10 20z" fill="#f8eee0"/>
+</svg>

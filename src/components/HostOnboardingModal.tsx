@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { CATEGORIES, UPCOMING_DATES, ZONES } from "@/data/seedExperiences"
+import { CARTAGENA_IMAGES } from "@/data/cartagenaImages"
 import type { JoinServicePayload, NewHostAndExperiencePayload } from "@/hooks/useMarketplaceStore"
 import { evaluateOffers, getHostLevel, getPriceLabel, PRICE_RULES } from "@/services/priceRules"
 import type { Category, Experience, HostProfile, Zone } from "@/types/marketplace"
@@ -27,19 +28,19 @@ interface HostOnboardingModalProps {
 const IMAGE_PRESETS = [
   {
     label: "Manglar y canoa",
-    url: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80",
+    url: CARTAGENA_IMAGES.boquillaMangrove,
   },
   {
     label: "Cocina tradicional",
-    url: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80",
+    url: CARTAGENA_IMAGES.postaCartagenera,
   },
   {
     label: "Mar y playa",
-    url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+    url: CARTAGENA_IMAGES.tierraBombaBeach,
   },
   {
     label: "Música y cultura",
-    url: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=900&q=80",
+    url: CARTAGENA_IMAGES.drums,
   },
 ]
 

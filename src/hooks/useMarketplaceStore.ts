@@ -16,7 +16,18 @@ const STORAGE_KEYS = {
 function readWithSeeds<T extends { id: string }>(key: string, seeds: T[]): T[] {
   const saved = readFromStorage<T[]>(key, [])
   const known = new Set(saved.map((item) => item.id))
-  return [...saved, ...seeds.filter((item) => !known.has(item.id))]
+  const seedsById = new Map(seeds.map((item) => [item.id, item]))
+  const refreshed = saved.map((item) => {
+    const seed = seedsById.get(item.id)
+    if (!seed || !("imageUrl" in item) || !("imageUrl" in seed)) return item
+    const seedMedia = seed as T & { imageUrl: unknown; imageAlt?: unknown }
+    return {
+      ...item,
+      imageUrl: seedMedia.imageUrl,
+      ...("imageAlt" in seedMedia ? { imageAlt: seedMedia.imageAlt } : {}),
+    } as T
+  })
+  return [...refreshed, ...seeds.filter((item) => !known.has(item.id))]
 }
 
 /** "Getsemaní y Centro" se separó en dos zonas. */

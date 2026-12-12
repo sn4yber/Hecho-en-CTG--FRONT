@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 675" role="img" aria-labelledby="title desc">
+  <title id="title">Trenzado de cabello en Cartagena</title>
+  <desc id="desc">Una mujer afrocaribeña trenza con cuidado el cabello de una clienta sentada en un patio colorido de Cartagena.</desc>
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f4bd78"/><stop offset="1" stop-color="#db8062"/></linearGradient>
+    <linearGradient id="skin" x2="1" y2="1"><stop stop-color="#a96342"/><stop offset="1" stop-color="#75402f"/></linearGradient>
+    <linearGradient id="top" x2="1" y2="1"><stop stop-color="#248c7b"/><stop offset="1" stop-color="#126456"/></linearGradient>
+    <pattern id="tiles" width="54" height="54" patternUnits="userSpaceOnUse"><path d="M0 0h54v54H0zM27 0v54M0 27h54" fill="none" stroke="#b66e50" stroke-opacity=".2" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="900" height="675" fill="url(#wall)"/>
+  <rect y="450" width="900" height="225" fill="#edcf9e"/><rect y="450" width="900" height="225" fill="url(#tiles)"/>
+  <!-- Colorful Cartagena courtyard window and greenery -->
+  <path d="M48 72h187v265H48z" fill="#1d7777"/><path d="M66 91h151v226H66z" fill="#b9d9bd"/><path d="M143 91v226M66 204h151" stroke="#f3d19a" stroke-width="13"/>
+  <path d="M713 70h141v258H713z" fill="#d8594d"/><path d="M733 91h102v216H733z" fill="#f4cf91"/><path d="M784 91v216m-51-108h102" stroke="#ad493d" stroke-width="11"/>
+  <path d="M0 448c50-97 60-150 56-228m0 99c-35-29-46-52-52-81m53 35c38-25 54-48 60-77m-49 129c-26-1-47 8-68 24" fill="none" stroke="#486e46" stroke-width="11"/>
+  <ellipse cx="31" cy="311" rx="35" ry="14" fill="#57834d" transform="rotate(28 31 311)"/><ellipse cx="111" cy="286" rx="35" ry="13" fill="#51804b" transform="rotate(-26 111 286)"/>
+  <!-- Seated client, seen from behind so the braids are the clear focus -->
+  <path d="M227 675c12-145 45-227 151-267 94-36 202-28 270 33 57 52 80 131 91 234z" fill="#e7a469"/>
+  <path d="M317 675c22-132 48-204 115-246 69-44 147-27 198 15 49 41 73 122 86 231z" fill="#f0bc7e"/>
+  <path d="M365 357c-2-92 62-152 144-152 84 0 143 64 137 157-6 92-57 156-142 157-82 0-137-66-139-162z" fill="url(#skin)"/>
+  <!-- Sectioned, visibly woven braids -->
+  <path d="M352 365c-12-106 58-187 155-187 97 0 163 79 151 187-38-34-63-48-95-60-37 29-78 46-126 55-26 5-55 7-85 5z" fill="#171110"/>
+  <path d="M385 342c25-61 70-111 127-151m-92 174c27-63 72-113 129-151m-91 173c30-65 76-115 133-151m-89 168c34-63 77-108 132-142" fill="none" stroke="#8d5c3d" stroke-width="6" stroke-linecap="round"/>
+  <g fill="none" stroke-linecap="round" stroke-width="15">
+    <path d="M379 352c-13 46-18 86-17 128s6 82 16 123" stroke="#16100e"/><path d="M379 352c-13 46-18 86-17 128s6 82 16 123" stroke="#865638" stroke-width="3"/>
+    <path d="M420 350c-4 53-3 98 3 147s13 79 25 106" stroke="#16100e"/><path d="M420 350c-4 53-3 98 3 147s13 79 25 106" stroke="#865638" stroke-width="3"/>
+    <path d="M463 339c9 45 16 96 25 151s20 85 36 113" stroke="#16100e"/><path d="M463 339c9 45 16 96 25 151s20 85 36 113" stroke="#865638" stroke-width="3"/>
+    <path d="M507 326c17 48 32 101 50 150s34 79 55 102" stroke="#16100e"/><path d="M507 326c17 48 32 101 50 150s34 79 55 102" stroke="#865638" stroke-width="3"/>
+    <path d="M549 311c24 47 46 92 70 133s48 66 75 88" stroke="#16100e"/><path d="M549 311c24 47 46 92 70 133s48 66 75 88" stroke="#865638" stroke-width="3"/>
+  </g>
+  <!-- The stylist works close to the scalp, with both hands separating a braid -->
+  <path d="M568 232c12-71 71-111 129-89 53 20 67 77 39 124-18 31-47 48-84 46-54-3-91-35-84-81z" fill="url(#skin)"/>
+  <path d="M564 238c-6-74 47-125 110-125 64 0 101 48 86 107-36-12-60-32-72-59-24 37-64 65-124 77z" fill="#211613"/>
+  <path d="M545 328c29-44 70-70 127-71 82-1 133 53 153 133l29 130H580l-80-115z" fill="url(#top)"/>
+  <path d="M601 316c-37 16-70 42-96 79l-48 66c-14 19-17 40-1 51 17 12 34-3 49-20l70-75c24-24 48-40 75-49" fill="none" stroke="url(#skin)" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M715 307c-43 18-69 44-91 78l-44 66c-14 21-12 42 6 50 17 8 33-9 47-28l61-77c18-21 42-37 70-48" fill="none" stroke="url(#skin)" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Fingers meet at the braid being formed -->
+  <path d="M473 503c-6-19 1-35 15-46l29-21m-20 73c-3-19 5-34 22-46l28-19m-3 68c2-18 12-30 30-39l24-12" fill="none" stroke="#c17b55" stroke-width="12" stroke-linecap="round"/>
+  <path d="M295 550h294" stroke="#76503b" stroke-width="18" stroke-linecap="round"/><path d="M319 559v116m255-116v116" stroke="#76503b" stroke-width="17"/>
+</svg>

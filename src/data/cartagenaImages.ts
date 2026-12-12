@@ -1,0 +1,20 @@
+/** Fotos locales para evitar fallos de carga por servidores externos. */
+export const CARTAGENA_IMAGES = {
+  boquillaMangrove: "/experiences/cartagena-boquilla-manglar.webp",
+  boquillaBeach: "/experiences/carpa-la-boquilla.webp",
+  cartagenaBike: "/experiences/cartagena-bici.webp",
+  paddleboard: "/experiences/cartagena-paddleboard.webp",
+  carriage: "/experiences/cartagena-carruaje.jpg",
+  tierraBombaBeach: "/experiences/tierra-bomba-playa.webp",
+  tierraBombaCoast: "/experiences/tierra-bomba-costa.webp",
+  baruBeach: "/experiences/baru-playa.webp",
+  cartagenaFood: "/experiences/cartagena-arroz-mariscos.webp",
+  postaCartagenera: "/experiences/cartagena-posta.webp",
+  cartagenaStreet: "/experiences/cartagena-calle-procolombia.jpg",
+  getsemaniArt: "/experiences/getsemani-arte.jpg",
+  iracaWeaving: "/experiences/bolivar-tejido-iraca.png",
+  handmadeCraft: "/experiences/tejido-artesanal-bolivar.png",
+  streetMusic: "/experiences/cartagena-musica-callejera.webp",
+  drums: "/experiences/cartagena-musica-callejera.webp",
+  cartagenaBraids: "/experiences/trenzas-cartagena.webp",
+} as const
