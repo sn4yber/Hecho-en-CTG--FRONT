@@ -246,8 +246,13 @@ const SIGNATURE_EXPERIENCES: Experience[] = [
     durationHours: 3,
     maxGuests: 6,
     meetingPoint: "Carrera 3 # 68-14, Barrio Crespo (portón verde)",
-    imageUrl: CARTAGENA_IMAGES.postaCartagenera,
-    imageAlt: "Posta cartagenera con acompañamientos tradicionales del Caribe",
+    imageUrl: "/experiences/posta-cartagenera-crespo.jpg",
+    imageAlt: "Posta cartagenera con arroz de coco y acompañamiento tradicional, fotografiada en Cartagena",
+    imageCredit: {
+      author: "Xemenendura",
+      license: "CC BY-SA 4.0",
+      url: "https://commons.wikimedia.org/wiki/File:Posta_cartagenera.jpg",
+    },
     includes: [
       "Todos los ingredientes frescos comprados en mercado local",
       "Almuerzo completo preparado en grupo (opción vegetariana disponible)",
