@@ -21,6 +21,7 @@ function readFromStorage<T>(key: string, fallback: T): T {
 }
 
 export interface NewHostAndExperiencePayload {
+  accountEmail: string
   host: Omit<HostProfile, "id" | "memberSince" | "layers" | "avatarColor">
   experience: Omit<
     Experience,
@@ -37,6 +38,7 @@ export interface CreateBookingPayload {
   guests: number
   travelerName: string
   travelerEmail: string
+  travelerId: string
   notes?: string
 }
 
@@ -146,6 +148,8 @@ export function useMarketplaceStore() {
       id: `bk-${Date.now()}`,
       code: generateBookingCode(),
       experienceId: payload.experience.id,
+      travelerId: payload.travelerId,
+      hostId: payload.host.id,
       experienceTitle: payload.experience.title,
       zone: payload.experience.zone,
       hostName: payload.host.name,

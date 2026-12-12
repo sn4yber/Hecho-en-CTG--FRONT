@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { BookingsDrawer } from "@/components/BookingsDrawer"
+import { AccountCenterModal, type AccountCenterMode } from "@/components/AccountCenterModal"
 import { CoverflowSection, type SheetRect } from "@/components/CoverflowSection"
 import { ExperienceCarousel } from "@/components/ExperienceCarousel"
 import { ExperienceDetailModal } from "@/components/ExperienceDetailModal"
@@ -11,6 +12,9 @@ import { HostOnboardingModal } from "@/components/HostOnboardingModal"
 import { ReviewModal } from "@/components/ReviewModal"
 import { TrustSection } from "@/components/TrustSection"
 import { useMarketplaceStore } from "@/hooks/useMarketplaceStore"
+import { useAccountStore } from "@/hooks/useAccountStore"
+import { DEMO_REWARD_RULES } from "@/services/rewardRules"
+import type { AccountRole } from "@/types/accounts"
 import type { Booking, Experience, FilterState } from "@/types/marketplace"
 import { getAverageRating } from "@/utils/format"
 import { useReducedMotion } from "@/utils/templateMotion"
@@ -48,6 +52,7 @@ export default function App() {
     completeBooking,
     addReview,
   } = useMarketplaceStore()
+  const accountStore = useAccountStore()
 
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
   const [sheetState, setSheetState] = useState<{
@@ -56,11 +61,39 @@ export default function App() {
     fromRect: SheetRect | null
   } | null>(null)
   const [bookingsOpen, setBookingsOpen] = useState(false)
+  const [accountMode, setAccountMode] = useState<AccountCenterMode | null>(null)
+  const [registrationRole, setRegistrationRole] = useState<AccountRole>("turista")
   const [hostModalOpen, setHostModalOpen] = useState(false)
   const [reviewTarget, setReviewTarget] = useState<{
     experience: Experience
     booking?: Booking
   } | null>(null)
+  const [statusToast, setStatusToast] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!statusToast) return
+    const timer = window.setTimeout(() => setStatusToast(null), 4000)
+    return () => window.clearTimeout(timer)
+  }, [statusToast])
+
+  const openRegister = () => {
+    setRegistrationRole("turista")
+    setAccountMode("register")
+  }
+
+  const openHostOnboarding = () => {
+    if (!accountStore.activeAccount) {
+      setRegistrationRole("prestador")
+      setAccountMode("register")
+      return
+    }
+    setHostModalOpen(true)
+  }
+
+  const signOut = () => {
+    accountStore.signOut()
+    setAccountMode(null)
+  }
 
   // Scroll reveals ([data-rv] -> [data-in])
   useEffect(() => {
@@ -242,16 +275,69 @@ export default function App() {
 
   const selectedHost = selectedExperience ? hostsById.get(selectedExperience.hostId) ?? null : null
 
+  const accountBookings = useMemo(() => {
+    const account = accountStore.activeAccount
+    if (!account) return []
+    if (account.role === "turista") {
+      return bookings.filter((booking) => booking.travelerId === account.id || booking.travelerEmail === account.email)
+    }
+    const hostName = hosts.find((host) => host.id === account.hostId)?.name
+    return bookings.filter((booking) => booking.hostId === account.hostId || (hostName && booking.hostName === hostName))
+  }, [accountStore.activeAccount, bookings, hosts])
+
+  const handleToggleFavorite = (experienceId: string) => {
+    if (accountStore.activeAccount?.role !== "turista") {
+      setAccountMode(accountStore.activeAccount ? "dashboard" : "login")
+      return
+    }
+    toggleFavorite(experienceId)
+  }
+
+  const handleCompleteBooking = (bookingId: string) => {
+    const booking = bookings.find((item) => item.id === bookingId)
+    if (!booking || booking.status === "completada") return
+    completeBooking(bookingId)
+    accountStore.awardPoints(booking.travelerId, DEMO_REWARD_RULES.touristCompletion, "Experiencia reservada completada")
+    const hostId = booking.hostId ?? hosts.find((host) => host.name === booking.hostName)?.id
+    const providerAccount = accountStore.accounts.find((account) => account.role === "prestador" && account.hostId === hostId)
+    accountStore.awardPoints(providerAccount?.id, DEMO_REWARD_RULES.providerCompletion, "Reserva local completada")
+  }
+
+  const handleSubmitReview = (
+    experienceId: string,
+    data: { authorName: string; rating: number; comment: string },
+    bookingId?: string
+  ) => {
+    addReview(experienceId, data, bookingId)
+    if (!bookingId) return
+    const booking = bookings.find((item) => item.id === bookingId)
+    if (!booking || booking.reviewed) return
+    accountStore.awardPoints(booking.travelerId, DEMO_REWARD_RULES.touristVerifiedReview, "Reseña verificada publicada")
+    const hostId = booking.hostId ?? hosts.find((host) => host.name === booking.hostName)?.id
+    const providerAccount = accountStore.accounts.find((account) => account.role === "prestador" && account.hostId === hostId)
+    accountStore.awardPoints(providerAccount?.id, DEMO_REWARD_RULES.providerVerifiedReview, "Reseña verificada recibida")
+  }
+
   return (
     <div ref={rootRef} className="hj-root">
       <Header
         active={activeNav}
         compact={compact}
         reduced={reduced}
-        bookingsCount={bookings.length}
+        bookingsCount={accountBookings.length}
+        hasAccount={Boolean(accountStore.activeAccount)}
+        accountName={accountStore.activeAccount?.fullName}
+        accountEmail={accountStore.activeAccount?.email}
+        accountRole={accountStore.activeAccount?.role}
+        accountRoles={accountStore.activeAccount?.roles}
         onGo={goSection}
+        onOpenLogin={() => setAccountMode("login")}
+        onOpenRegister={openRegister}
+        onOpenAccount={() => setAccountMode("dashboard")}
         onOpenBookings={() => setBookingsOpen(true)}
-        onOpenHostOnboarding={() => setHostModalOpen(true)}
+        onOpenHostOnboarding={openHostOnboarding}
+        onSignOut={signOut}
+        onSwitchRole={(role) => accountStore.switchRole(role)}
       />
 
       <main>
@@ -260,7 +346,7 @@ export default function App() {
           heroEndRef={heroEndRef}
           reduced={reduced}
           onExploreClick={() => goSection("catalogo")}
-          onOpenHostOnboarding={() => setHostModalOpen(true)}
+          onOpenHostOnboarding={openHostOnboarding}
         />
 
         {/* Curved 3D Spring Coverflow */}
@@ -290,6 +376,41 @@ export default function App() {
           aria-labelledby="catalog-heading"
           className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8"
         >
+          {accountStore.activeAccount && (
+            <div className="ctg-panel-enter mb-10 flex flex-col justify-between gap-4 rounded-[24px] border border-border bg-arena-soft px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+              <div className="min-w-0">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-verde">
+                  Sesión activa · {accountStore.activeAccount.role === "turista" ? "Turista" : "Prestador local"}
+                </p>
+                <p className="mt-0.5 truncate font-display text-lg font-extrabold text-tinta">
+                  Hola, {accountStore.activeAccount.fullName.split(" ")[0]} —{" "}
+                  <span className="font-sans text-sm font-medium text-tinta-muted tabular-nums">
+                    {accountBookings.length} {accountBookings.length === 1 ? "reserva" : "reservas"} ·{" "}
+                    {favorites.length} {favorites.length === 1 ? "guardada" : "guardadas"} ·{" "}
+                    {accountStore.activeAccount.points.toLocaleString("es-CO")} pts
+                  </span>
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {accountStore.activeAccount.role === "turista" && (
+                  <button
+                    type="button"
+                    onClick={() => setBookingsOpen(true)}
+                    className="min-h-10 rounded-full border border-border bg-cal px-4 text-xs font-bold text-tinta transition duration-150 ease-out hover:border-verde hover:text-verde active:scale-[0.985]"
+                  >
+                    Mis reservas ({accountBookings.length})
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setAccountMode("dashboard")}
+                  className="min-h-10 rounded-full bg-tinta px-4 text-xs font-bold text-white transition duration-150 ease-out hover:bg-tinta/90 active:scale-[0.985]"
+                >
+                  Mi espacio
+                </button>
+              </div>
+            </div>
+          )}
           <div className="mb-8 text-center">
             <span className="hj-pill">Catálogo completo</span>
             <h2
@@ -335,7 +456,7 @@ export default function App() {
               hostsById={hostsById}
               favorites={favorites}
               reduced={reduced}
-              onToggleFavorite={toggleFavorite}
+              onToggleFavorite={handleToggleFavorite}
               onSelect={(selected) =>
                 setSheetState({
                   experienceId: selected.id,
@@ -352,11 +473,11 @@ export default function App() {
           aboutRef={aboutRef}
           totalExperiences={experiences.length}
           totalHosts={hosts.length}
-          onOpenHostOnboarding={() => setHostModalOpen(true)}
+          onOpenHostOnboarding={openHostOnboarding}
         />
       </main>
 
-      <Footer onOpenHostOnboarding={() => setHostModalOpen(true)} />
+      <Footer onOpenHostOnboarding={openHostOnboarding} />
 
       {/* Morphing TourSheet Detail + Booking Flow */}
       {sheetState && selectedExperience && selectedHost && (
@@ -371,20 +492,21 @@ export default function App() {
               : null
           }
           isFavorite={favorites.includes(selectedExperience.id)}
-          onToggleFavorite={toggleFavorite}
+          account={accountStore.activeAccount}
+          onToggleFavorite={handleToggleFavorite}
           onClose={() => setSheetState(null)}
           onCreateBooking={createBooking}
+          onOpenAccount={() => setAccountMode(accountStore.activeAccount ? "dashboard" : "login")}
           onOpenBookings={() => setBookingsOpen(true)}
-          onOpenReview={(exp, bk) => setReviewTarget({ experience: exp, booking: bk })}
         />
       )}
 
       <BookingsDrawer
         open={bookingsOpen}
-        bookings={bookings}
+        bookings={accountBookings}
         experiences={experiences}
         onClose={() => setBookingsOpen(false)}
-        onCompleteBooking={completeBooking}
+        onCompleteBooking={handleCompleteBooking}
         onOpenReview={(exp, bk) => {
           setBookingsOpen(false)
           setReviewTarget({ experience: exp, booking: bk })
@@ -394,16 +516,20 @@ export default function App() {
       <ReviewModal
         experience={reviewTarget?.experience ?? null}
         bookingId={reviewTarget?.booking?.id}
-        defaultAuthorName={reviewTarget?.booking?.travelerName ?? ""}
+        defaultAuthorName={accountStore.activeAccount?.fullName ?? reviewTarget?.booking?.travelerName ?? ""}
+        authorNameLocked={Boolean(reviewTarget?.booking)}
         onClose={() => setReviewTarget(null)}
-        onSubmitReview={addReview}
+        onSubmitReview={handleSubmitReview}
       />
 
       <HostOnboardingModal
         open={hostModalOpen}
+        providerName={accountStore.activeAccount?.fullName ?? ""}
+        providerEmail={accountStore.activeAccount?.email ?? ""}
         onClose={() => setHostModalOpen(false)}
         onPublish={(payload) => {
           const result = addExperienceWithHost(payload)
+          accountStore.createProviderAccount(result.host.id, result.host.name, payload.accountEmail)
           handleResetFilters()
           return result
         }}
@@ -415,6 +541,82 @@ export default function App() {
           })
         }
       />
+
+      <AccountCenterModal
+        open={accountMode !== null}
+        mode={accountMode ?? "login"}
+        registrationRole={registrationRole}
+        accounts={accountStore.accounts}
+        activeAccount={accountStore.activeAccount}
+        bookings={bookings}
+        experiences={experiences}
+        hosts={hosts}
+        favorites={favorites}
+        onSelectAccount={(id) => {
+          const selected = accountStore.selectAccount(id)
+          setAccountMode("dashboard")
+          if (selected) setStatusToast(`Sesión iniciada como ${selected.fullName.split(" ")[0]}`)
+        }}
+        onLogin={(email) => {
+          const account = accountStore.signInWithEmail(email)
+          if (account) {
+            setAccountMode("dashboard")
+            setStatusToast(`¡Bienvenido de vuelta, ${account.fullName.split(" ")[0]}!`)
+          }
+          return Boolean(account)
+        }}
+        onRegister={(role, name, email) => {
+          const account = accountStore.registerAccount(role, name, email)
+          if (account) {
+            setAccountMode("dashboard")
+            setStatusToast(`Cuenta creada. ¡Hola, ${account.fullName.split(" ")[0]}!`)
+          }
+          return Boolean(account)
+        }}
+        onGoogleAuth={(role, name, email) => {
+          const account = accountStore.signInWithGoogle(role, name, email)
+          setAccountMode("dashboard")
+          if (account) setStatusToast(`Conectado con Google · Hola, ${account.fullName.split(" ")[0]}`)
+        }}
+        onSwitchRole={(role) => {
+          const updated = accountStore.switchRole(role)
+          if (updated) setStatusToast(`Cambiaste a modo ${role}`)
+        }}
+        onModeChange={setAccountMode}
+        onSignOut={() => {
+          signOut()
+          setStatusToast("Sesión cerrada")
+        }}
+        onClose={() => setAccountMode(null)}
+        onOpenBookings={() => {
+          setAccountMode(null)
+          setBookingsOpen(true)
+        }}
+        onCompleteBooking={handleCompleteBooking}
+        onSelectExperience={(experience) => {
+          setAccountMode(null)
+          setSheetState({ experienceId: experience.id, coverflowIndex: -1, fromRect: null })
+        }}
+        onLeaveReview={(experience, booking) => {
+          setAccountMode(null)
+          setReviewTarget({ experience, booking })
+        }}
+        onOpenHostOnboarding={() => {
+          setAccountMode(null)
+          setHostModalOpen(true)
+        }}
+      />
+
+      {statusToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="ctg-panel-enter fixed bottom-5 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-3 rounded-full border border-border bg-tinta px-5 py-3 text-xs font-bold text-white shadow-xl"
+        >
+          <span className="h-2 w-2 rounded-full bg-amarillo" aria-hidden="true" />
+          <span>{statusToast}</span>
+        </div>
+      )}
     </div>
   )
 }

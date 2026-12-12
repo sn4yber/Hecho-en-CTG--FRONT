@@ -9,6 +9,7 @@ import {
 } from "react"
 import type { SheetRect } from "@/components/CoverflowSection"
 import type { Booking, Experience, HostProfile } from "@/types/marketplace"
+import type { AccountProfile } from "@/types/accounts"
 import { formatCOP, formatShortDate, getAverageRating, getInitials } from "@/utils/format"
 import {
   CalendarIcon,
@@ -28,6 +29,7 @@ interface ExperienceDetailModalProps {
   reduced: boolean
   getRect?: () => SheetRect | null
   isFavorite: boolean
+  account: AccountProfile | null
   onToggleFavorite: (id: string) => void
   onClose: () => void
   onCreateBooking: (payload: {
@@ -37,10 +39,11 @@ interface ExperienceDetailModalProps {
     guests: number
     travelerName: string
     travelerEmail: string
+    travelerId: string
     notes?: string
   }) => Booking
+  onOpenAccount: () => void
   onOpenBookings: () => void
-  onOpenReview: (experience: Experience, booking?: Booking) => void
 }
 
 export function ExperienceDetailModal({
@@ -50,11 +53,12 @@ export function ExperienceDetailModal({
   reduced,
   getRect,
   isFavorite,
+  account,
   onToggleFavorite,
   onClose,
   onCreateBooking,
+  onOpenAccount,
   onOpenBookings,
-  onOpenReview,
 }: ExperienceDetailModalProps) {
   const [st, setSt] = useState<"from" | "open" | "closing">("from")
   const [vp, setVp] = useState({ w: 1280, h: 800 })
@@ -104,12 +108,12 @@ export function ExperienceDetailModal({
     if (!experience) return
     setSelectedDate(experience.availableDates[0] ?? "2026-12-12")
     setGuests(Math.min(2, experience.maxGuests))
-    setTravelerName("")
-    setTravelerEmail("")
+    setTravelerName(account?.role === "turista" ? account.fullName : "")
+    setTravelerEmail(account?.role === "turista" ? account.email : "")
     setNotes("")
     setFormError("")
     setConfirmedBooking(null)
-  }, [experience?.id])
+  }, [experience?.id, account?.id])
 
   const handleClose = useCallback(() => {
     const r = getRect?.()
@@ -153,6 +157,10 @@ export function ExperienceDetailModal({
 
   const handleBookingSubmit = (e: FormEvent) => {
     e.preventDefault()
+    if (!account || account.role !== "turista") {
+      setFormError("Identifícate con un perfil de turista para reservar.")
+      return
+    }
     if (!selectedDate) {
       setFormError("Selecciona una fecha disponible.")
       return
@@ -173,6 +181,7 @@ export function ExperienceDetailModal({
       guests,
       travelerName: travelerName.trim(),
       travelerEmail: travelerEmail.trim(),
+      travelerId: account.id,
       notes: notes.trim() || undefined,
     })
     setConfirmedBooking(created)
@@ -356,14 +365,15 @@ export function ExperienceDetailModal({
                   >
                     Ver en Mis reservas
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenReview(experience, confirmedBooking)}
-                    className="rounded-full border border-verde bg-cal px-4 py-2 text-xs font-semibold text-verde"
-                  >
-                    Calificar experiencia
-                  </button>
                 </div>
+              </div>
+            ) : account?.role !== "turista" ? (
+              <div className="space-y-3">
+                <p className="font-display text-lg font-extrabold text-tinta">Identifícate para reservar</p>
+                <p className="text-sm leading-relaxed text-tinta-muted">Cada reserva queda vinculada al perfil de la persona que viaja. En esta demo puedes elegir un usuario de prueba.</p>
+                <button type="button" onClick={onOpenAccount} className="w-full rounded-full bg-verde py-3 text-sm font-bold text-cal transition hover:bg-[#176332] active:scale-[0.99]">
+                  {account?.role === "prestador" ? "Cambiar a perfil de turista" : "Elegir perfil de turista"}
+                </button>
               </div>
             ) : (
               <form onSubmit={handleBookingSubmit} className="space-y-3">
@@ -417,18 +427,16 @@ export function ExperienceDetailModal({
                   <input
                     type="text"
                     value={travelerName}
-                    onChange={(e) => setTravelerName(e.target.value)}
-                    placeholder="Tu nombre completo"
+                    readOnly
                     aria-label="Tu nombre completo"
-                    className="rounded-xl border border-border bg-cal px-3 py-2 text-xs text-tinta"
+                    className="rounded-xl border border-border bg-arena-soft px-3 py-2 text-xs font-semibold text-tinta"
                   />
                   <input
                     type="email"
                     value={travelerEmail}
-                    onChange={(e) => setTravelerEmail(e.target.value)}
-                    placeholder="tu@correo.com"
+                    readOnly
                     aria-label="Correo electrónico"
-                    className="rounded-xl border border-border bg-cal px-3 py-2 text-xs text-tinta"
+                    className="rounded-xl border border-border bg-arena-soft px-3 py-2 text-xs font-semibold text-tinta"
                   />
                 </div>
 
@@ -468,13 +476,7 @@ export function ExperienceDetailModal({
               <h4 className="font-display text-sm font-bold text-tinta">
                 Reseñas verificadas {count > 0 && `(${avg.toFixed(1)} ★ · ${count})`}
               </h4>
-              <button
-                type="button"
-                onClick={() => onOpenReview(experience)}
-                className="text-xs font-bold text-verde hover:underline"
-              >
-                + Dejar reseña
-              </button>
+              <span className="text-right text-[11px] font-semibold text-tinta-muted">Solo reseñas de reservas completadas</span>
             </div>
 
             {experience.reviews.length === 0 ? (

@@ -146,7 +146,7 @@ export function BookingsDrawer({
                       </button>
                     )}
 
-                    {exp && !booking.reviewed && (
+                    {exp && booking.status === "completada" && !booking.reviewed && (
                       <button
                         type="button"
                         onClick={() => onOpenReview(exp, booking)}

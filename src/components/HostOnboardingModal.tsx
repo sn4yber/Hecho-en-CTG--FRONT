@@ -1,14 +1,16 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { CATEGORIES, UPCOMING_DATES, ZONES } from "@/data/seedExperiences"
 import type { NewHostAndExperiencePayload } from "@/hooks/useMarketplaceStore"
-import type { Category, Experience, Zone } from "@/types/marketplace"
+import type { Category, Experience, HostProfile, Zone } from "@/types/marketplace"
 import { formatCOP } from "@/utils/format"
 import { CheckCircleIcon, CloseIcon, ShieldCheckIcon } from "@/components/Icons"
 
 interface HostOnboardingModalProps {
   open: boolean
+  providerName: string
+  providerEmail: string
   onClose: () => void
-  onPublish: (payload: NewHostAndExperiencePayload) => { experience: Experience }
+  onPublish: (payload: NewHostAndExperiencePayload) => { host: HostProfile; experience: Experience }
   onViewPublished: (experience: Experience) => void
 }
 
@@ -33,6 +35,8 @@ const IMAGE_PRESETS = [
 
 export function HostOnboardingModal({
   open,
+  providerName,
+  providerEmail,
   onClose,
   onPublish,
   onViewPublished,
@@ -41,6 +45,7 @@ export function HostOnboardingModal({
 
   // Step 1: Host Profile & Formalization
   const [name, setName] = useState("")
+  const [accountEmail, setAccountEmail] = useState("")
   const [businessName, setBusinessName] = useState("")
   const [role, setRole] = useState("")
   const [zone, setZone] = useState<Zone>("La Boquilla")
@@ -73,18 +78,21 @@ export function HostOnboardingModal({
 
   useEffect(() => {
     if (!open) return
+    setName(providerName)
+    setAccountEmail(providerEmail)
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose()
     }
     window.addEventListener("keydown", handleKey)
     return () => window.removeEventListener("keydown", handleKey)
-  }, [open, onClose])
+  }, [open, onClose, providerName, providerEmail])
 
   if (!open) return null
 
   const resetForm = () => {
     setStep(1)
-    setName("")
+    setName(providerName)
+    setAccountEmail(providerEmail)
     setBusinessName("")
     setRole("")
     setZone("La Boquilla")
@@ -110,8 +118,8 @@ export function HostOnboardingModal({
 
   const handleNextStep = (e: FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || !businessName.trim() || !role.trim()) {
-      setError("Completa tu nombre, nombre de emprendimiento y oficio.")
+    if (!providerName.trim() || !providerEmail.trim() || !businessName.trim() || !role.trim()) {
+      setError("Completa tu emprendimiento y oficio local.")
       return
     }
     if (!rntOrFormalId.trim()) {
@@ -147,8 +155,9 @@ export function HostOnboardingModal({
       .filter(Boolean)
 
     const { experience } = onPublish({
+      accountEmail: providerEmail.trim().toLowerCase(),
       host: {
-        name: name.trim(),
+        name: providerName.trim(),
         businessName: businessName.trim(),
         role: role.trim(),
         zone,
@@ -235,18 +244,9 @@ export function HostOnboardingModal({
         {step === 1 && (
           <form onSubmit={handleNextStep} className="space-y-4 p-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="host-name" className="block text-xs font-semibold text-tinta">
-                  Tu nombre completo *
-                </label>
-                <input
-                  id="host-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Ej. Luis Miguel Julio"
-                  className="mt-1 w-full rounded-xl border border-border bg-cal px-3.5 py-2 text-sm text-tinta"
-                />
+              <div className="sm:col-span-2 flex items-center gap-3 rounded-2xl border border-border bg-arena-soft p-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-verde font-display text-sm font-extrabold text-white">{providerName.slice(0, 1).toUpperCase()}</span>
+                <span className="min-w-0"><span className="block text-[10px] font-extrabold uppercase tracking-[.14em] text-verde">Cuenta identificada</span><span className="block truncate text-sm font-bold text-tinta">{providerName}</span><span className="block truncate text-xs text-tinta-muted">{providerEmail}</span></span>
               </div>
 
               <div>

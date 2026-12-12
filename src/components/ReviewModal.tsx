@@ -6,6 +6,7 @@ interface ReviewModalProps {
   experience: Experience | null
   bookingId?: string
   defaultAuthorName?: string
+  authorNameLocked?: boolean
   onClose: () => void
   onSubmitReview: (
     experienceId: string,
@@ -26,6 +27,7 @@ export function ReviewModal({
   experience,
   bookingId,
   defaultAuthorName = "",
+  authorNameLocked = false,
   onClose,
   onSubmitReview,
 }: ReviewModalProps) {
@@ -129,14 +131,15 @@ export function ReviewModal({
 
           <div>
             <label htmlFor="review-author" className="block text-sm font-semibold text-tinta">
-              Tu nombre
+              {authorNameLocked ? "Perfil identificado" : "Tu nombre"}
             </label>
             <input
               id="review-author"
               type="text"
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
-              placeholder="Ej. Laura Mendoza"
+              readOnly={authorNameLocked}
+              placeholder={authorNameLocked ? undefined : "Ej. Laura Mendoza"}
               className="mt-1.5 w-full rounded-xl border border-border bg-cal px-3.5 py-2.5 text-sm text-tinta placeholder:text-tinta-muted/60"
             />
           </div>

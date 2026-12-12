@@ -31,3 +31,92 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Native <dialog> modal behavior & Emil-style ease-out motion */
+dialog.ctg-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(64rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  width: 100%;
+  color: inherit;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transform: translateY(8px) scale(0.975);
+}
+
+dialog.ctg-dialog[open] {
+  animation: ctg-dialog-in 220ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+dialog.ctg-dialog::backdrop {
+  background: rgba(42, 27, 20, 0.58);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  animation: ctg-backdrop-in 200ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+@keyframes ctg-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ctg-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ctg-panel-enter {
+  animation: ctg-panel-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes ctg-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ctg-menu-enter {
+  transform-origin: top right;
+  animation: ctg-menu-in 170ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes ctg-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.ctg-dialog[open],
+  dialog.ctg-dialog::backdrop,
+  .ctg-panel-enter,
+  .ctg-menu-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

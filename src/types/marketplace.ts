@@ -71,6 +71,9 @@ export interface Booking {
   id: string
   code: string
   experienceId: string
+  /** Account/profile linkage for the future authenticated marketplace. */
+  travelerId?: string
+  hostId?: string
   experienceTitle: string
   zone: Zone
   hostName: string
